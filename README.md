@@ -145,3 +145,9 @@ silinirse devreye girerler.
 - Alan adı değişirse üç yer birden güncellenir: `astro.config.ts` içindeki
   `site` (sitemap, RSS ve mutlak OG adresleri), `src/site.ts` içindeki `url`
   ve `public/CNAME`.
+
+## Telif hakları
+
+Projenin özgün kaynak kodu ve içerikleri açık kaynak lisansı altında sunulmaz.
+Tüm hakları saklıdır. Ayrıntılar için [telif ve kullanım bildirimi](CONTENT_LICENSE.md).
+Üçüncü taraf bileşenlerin kendi lisansları geçerlidir.

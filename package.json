@@ -3,7 +3,7 @@
   "description": "Samet Başbuğ (sametbasbug.dev) — Astro 7 + Tailwind 4 ile kurulmuş Türkçe kişisel blog ve sözlük.",
   "version": "0.0.1",
   "private": true,
-  "license": "MIT",
+  "license": "UNLICENSED",
   "homepage": "https://sametbasbug.dev",
   "repository": {
     "type": "git",

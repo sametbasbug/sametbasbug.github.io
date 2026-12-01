@@ -1,14 +1,9 @@
-# Content and Brand Usage Notice
+# Copyright and Usage Notice
 
-Unless explicitly stated otherwise, the source code in this repository is covered by the MIT license provided in the `LICENSE` file.
+Copyright (c) 2026 Samet Başbuğ. All rights reserved.
 
-However, the following elements are not covered by the MIT license and remain fully protected under all rights reserved:
+Except where explicitly stated otherwise, the original source code, documentation, editorial content, images, media, project names, branding, and distinctive visual identity in this repository are not offered under an open-source or other permissive license.
 
-- blog posts, daily briefing content, glossary entries, and other editorial materials under `src/content/`
-- editorial writing, briefing texts, publishing voice, and original narrative structure
-- images, media assets, and distinctive visual identity elements
-- the project name, site identity, brand value, and other distinctive content-layer assets
+Copying, modifying, redistributing, republishing, or commercially using these materials requires prior permission from the applicable rights holder, except as permitted by law. Public access to this repository does not by itself grant additional reuse rights.
 
-Copying, redistributing, republishing, or commercially using these content or brand elements requires separate explicit permission.
-
-Where code and content coexist in the same repository, this distinction must be preserved when interpreting reuse rights.
+Third-party software and assets remain subject to their respective licenses. This notice does not alter rights already granted under earlier licenses or the applicable terms of the hosting platform.
