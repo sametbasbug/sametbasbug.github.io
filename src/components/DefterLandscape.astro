@@ -1,0 +1,176 @@
+---
+// Baskı cetvelindeki kısa ve uzun çizikler tek bir kalıpta birleştirilir.
+const ticks = Array.from({ length: 120 }, (_, i) => {
+  const a = Math.PI * i / 60;
+  const point = (r: number) =>
+    `${Math.round(400 + Math.cos(a) * r)} ${Math.round(294 + Math.sin(a) * r)}`;
+  return `M${point(239)}L${point(i % 5 ? 243 : 251)}`;
+}).join("");
+---
+
+<!-- Açık defterin iki yaprağından yükselen, üç mürekkepli bir manzara. -->
+<defter-landscape aria-hidden="true">
+  <svg viewBox="0 0 800 640" focusable="false">
+    <defs>
+      <pattern id="df-dots" patternUnits="userSpaceOnUse" width="4" height="4" patternTransform="rotate(22)">
+        <circle cx="2" cy="2" r=".85" fill="#261a19"/>
+      </pattern>
+      <pattern id="df-lines" width="5" height="8" patternUnits="userSpaceOnUse" patternTransform="rotate(31)">
+        <path d="M0 0V8" stroke="#171918" stroke-width="3"/>
+      </pattern>
+      <pattern id="df-water" patternUnits="userSpaceOnUse" width="130" height="13">
+        <path d="M0 1H99m8 0h23M27 5h88M22 9h53m6 0h6M0 11h16m80 0h34" stroke="#2c2e29" stroke-width=".85"/>
+      </pattern>
+      <linearGradient id="df-spine">
+        <stop stop-color="#c6b998" stop-opacity="0"/>
+        <stop offset=".5" stop-color="#1d1915" stop-opacity=".55"/>
+        <stop offset="1" stop-color="#bba98e" stop-opacity="0"/>
+      </linearGradient>
+      <path id="df-star" d="M0-14Q1-1 10 0Q1 1 0 14Q-1 1-10 0Q-1-1 0-14"/>
+      <path id="df-flight" d="M-32-14Q-24-12-16-12Q-6-11 0-3Q6-10 20-9L37-11Q25-5 15-5L4 0L-1 6L-2 2Q-10-4-17-6Q-28-9-32-14"/>
+      <path id="df-pine" d="M0-74L-3-61L-1-62L-8-51L-3-52L-11-43L-5-45L-14-32L-9-34L-18-25L-10-26L-20-13L-10-16L-21-7L-2-12V0H2V-12L21-6L10-15L19-13L10-25L17-22L8-35L12-32L5-46L11-43L3-53L8-51L1-62L3-61Z"/>
+      <g id="df-wood">
+        <use href="#df-pine" transform="translate(0 -4) scale(.45 .79)"/>
+        <use href="#df-pine" transform="translate(8) scale(.58 .54)"/>
+        <use href="#df-pine" transform="translate(18) scale(.62 .93)"/>
+        <use href="#df-pine" transform="translate(26) scale(.58 .57)"/>
+        <use href="#df-pine" transform="translate(39) scale(.54 .71)"/>
+        <use href="#df-pine" transform="translate(47) scale(.42 .49)"/>
+      </g>
+      <path id="df-layer" d="M400 549Q256 469 49 477L113 374Q267 339 400 430Q533 339 687 374L751 477Q544 469 400 549Z"/>
+      <path id="df-pages" d="M400 540C303 463 159 435 71 456L144 351Q280 337 400 425Q520 337 656 351L729 456C641 435 497 463 400 540Z"/>
+      <path id="df-hill" d="M150 379L209 326L239 317L256 297L271 291L300 266L321 278L346 264L361 245L370 244L379 232L392 230L416 191L430 207L438 210L447 230L462 236L483 258L493 258L508 273L521 266L538 287L557 291L585 317L611 326L657 380L521 433H311Z"/>
+      <clipPath id="df-spread"><use href="#df-pages"/><rect x="235" y="387" width="330" height="60"/></clipPath>
+    </defs>
+    <g stroke="currentColor" fill="none" class="grid-print">
+      <circle cx="400" cy="294" r="231" stroke-opacity=".49" />
+      <circle cx="400" cy="294" r="219" stroke-opacity=".34" stroke-dasharray="2 5" />
+      <path d={ticks} stroke-opacity=".68" />
+      <path d="M400 25V113M87 294H713" stroke-opacity=".47"/>
+      <path d="M400 41L406 53L400 65L394 53Z" fill="var(--c-surface)" />
+      <path d="M96 285V303M704 285V303M390 294H410" stroke="#e65340" stroke-width="2"/>
+    </g>
+    <g class="sun">
+      <circle cx="400" cy="294" r="201" fill="#ed4939"/>
+      <circle cx="400" cy="294" r="201" fill="url(#df-dots)" opacity=".27"/>
+      <path d="M203 253H414M206 242H332M212 224H378M595 245H440M566 181H494M574 193H472M238 175H340M249 161H303M536 153H433" stroke="#54261e" opacity=".37"/>
+      <path d="M213 218H310L259 221H213ZM539 200L583 203H483Z" fill="#fbead2" opacity=".66"/>
+    </g>
+    <g class="weather">
+      <path d="M38 232H114Q136 208 157 215Q173 180 209 185Q231 187 238 212Q260 209 273 228L343 232L178 236L66 234Z M481 315L531 307Q548 282 584 283Q605 244 640 258Q666 260 683 291Q706 280 729 303L770 313Z" fill="#f3e7c9" stroke="#262523" stroke-width="2"/>
+      <path d="M46 235H290M89 239H184M183 246H267M494 320H748M606 326H718M676 331H721" stroke="currentColor" opacity=".7"/>
+      <path d="M184 217Q203 187 238 213Q200 201 190 221L169 226ZM584 294Q610 256 643 264Q605 263 588 300L547 305Z" fill="url(#df-lines)"/>
+    </g>
+    <g fill="currentColor">
+      <use href="#df-star" x="127" y="146"/><use href="#df-star" x="582" y="68"/>
+      <use href="#df-star" x="691" y="214"/><use href="#df-star" x="74" y="368"/>
+      <use href="#df-star" x="763" y="382"/><use href="#df-star" x="206" y="87" transform="translate(103 43) scale(.5)"/>
+    </g>
+    <g fill="#1b1c18" stroke="#1b1c18" stroke-linejoin="round" class="birds">
+      <use href="#df-flight" transform="translate(502 166) rotate(-14) scale(.81)"/>
+      <use href="#df-flight" transform="translate(462 143) rotate(7) scale(.49)"/>
+      <use href="#df-flight" transform="translate(318 190) rotate(-12) scale(.62)"/>
+      <use href="#df-flight" transform="translate(364 157) rotate(-8) scale(.39)"/>
+      <use href="#df-flight" transform="translate(526 220) rotate(8) scale(.41)"/>
+    </g>
+    <g class="binding" stroke="#171817" stroke-linejoin="round">
+      <path d="M98 372L11 511Q237 482 368 561Q400 584 432 561Q563 482 789 511L702 372Z" fill="#b23428" stroke-width="3"/>
+      <path d="M18 503Q180 474 380 553Q401 566 420 553Q620 474 782 503" stroke="#ff8d6b" stroke-width="3" fill="none"/>
+      <g stroke-width="1.7" fill="#dbccab">
+        <use href="#df-layer" transform="translate(-25 3) scale(1.0625 1.012)"/>
+        <use href="#df-layer" transform="translate(-15 0) scale(1.0375 1.011)"/>
+        <use href="#df-layer" transform="translate(-8 0) scale(1.02 1.006)"/>
+        <use href="#df-layer"/>
+      </g>
+      <path d="M396 548Q446 508 485 497C519 489 475 569 533 593L508 592L495 612C443 560 512 491 396 548" fill="#c63429" stroke-width="2"/>
+      <path d="M496 514Q474 569 503 593" fill="none" stroke="#f6ab81"/>
+      <path d="M400 544Q241 451 58 471L118 365Q238 322 400 425Q558 322 682 365L742 471Q559 451 400 544Z" fill="#f4e5c4" stroke-width="2"/>
+      <path d="M400 542Q221 436 65 464L127 356Q260 328 400 425Q540 328 673 356L735 464Q579 436 400 542Z" fill="#eadaba" stroke-width="2"/>
+      <use href="#df-pages" fill="#f6ebd3" stroke-width="2.5"/>
+    </g>
+    <g class="relief">
+      <use href="#df-hill" fill="#f9ebce" stroke="#22211c" stroke-width="3" stroke-linejoin="round"/>
+      <use href="#df-hill" fill="url(#df-lines)" opacity=".27"/>
+      <path d="M155 375L211 327L250 310L299 268L281 296L298 292L252 333L295 313L273 340L301 327L290 353L232 377Z M261 365L344 266L364 245L379 235L364 258L367 263L323 306L329 307L301 334L336 313L322 334L347 329L319 363Z M416 192L429 208L437 211L447 231L462 236L484 259L489 258L508 275L520 266L539 288L556 292L587 319L631 353L548 390L490 390L424 352L392 357L404 330L431 320L422 311L461 320L429 280L455 293L426 257L436 260L414 230L422 232Z" fill="#22231e"/>
+      <path d="M416 196L377 267L381 269L339 306L346 290L320 311L374 252L370 264L393 230Z M351 337L376 301L392 286L380 305L413 277L382 326L418 309L370 369Z M425 245L376 282L407 236L397 261L412 248Z M463 271L526 324L526 340L556 353L470 325L442 289L462 296Z" fill="url(#df-lines)"/>
+      <path d="M422 207L440 232L441 243L480 268L453 255L478 287L460 270L469 286L434 243Z M488 271L513 290L520 279L546 308L536 308L565 334L516 304L523 319Z M396 239L378 280L373 277L352 295Z M286 288L251 326L267 308Z" fill="#f4e7cc"/>
+      <path d="M204 352L279 340L258 356L318 339L305 348L355 322L344 338L370 326L323 369L296 392L210 389Z M390 374L444 344L438 337L479 347L510 340L487 362L555 346L511 390L416 408Z" fill="#554f41"/>
+      <path d="M137 375L198 332L203 336L247 321L292 349L360 369L418 382L457 374L526 352L569 353L647 325L668 368L598 425H233Z" fill="#e3d6b8"/>
+      <path d="M130 369L197 334L244 322L306 357L389 375L337 375L372 385L281 380L306 391H201Z M414 385L553 357L605 339L647 325L665 366L573 386H452Z" fill="url(#df-lines)"/>
+      <path d="M242 345Q384 379 398 377L336 379L361 383L344 385L305 385L259 367ZM431 386L552 362L532 371L509 373L486 382L501 383L457 386Z" fill="#e3d6b8"/>
+      <g fill="#232821">
+        <use href="#df-wood" transform="translate(147 372) scale(.71 1.04)"/>
+        <use href="#df-wood" transform="translate(186 381) scale(.9 .83)"/>
+        <use href="#df-wood" transform="translate(234 387) scale(.58 .66)"/>
+        <use href="#df-wood" transform="translate(266 389) scale(.55 .51)"/>
+        <use href="#df-wood" transform="translate(292 391) scale(.55 .35)"/>
+        <use href="#df-wood" transform="translate(323 391) scale(.58 .21)"/>
+        <use href="#df-wood" transform="translate(651 364) scale(-.7 1.14)"/>
+        <use href="#df-wood" transform="translate(614 378) scale(-.8 .95)"/>
+        <use href="#df-wood" transform="translate(570 388) scale(-.9 .59)"/>
+        <use href="#df-wood" transform="translate(523 390) scale(-.8 .36)"/>
+        <use href="#df-wood" transform="translate(482 391) scale(-.64 .24)"/>
+        <path d="M130 368L189 357L228 370L311 385L385 391L323 402L268 407L196 423L112 416Z M669 368L614 355L555 379L494 386L436 391L517 398L579 417L690 412Z"/>
+      </g>
+      <g clip-path="url(#df-spread)">
+        <path d="M83 409L234 405L316 394L493 392L676 399L713 428L400 520Z" fill="#efe4c7"/>
+        <path d="M119 424L275 404L349 391L475 391L552 405L683 425L400 489Z" fill="url(#df-water)"/>
+        <path d="M402 391L451 391L419 396L439 399L395 400L445 404L387 408L420 411L370 415L448 416L430 423L485 426L396 432L425 438L367 444L444 448L374 457L416 462L380 471L457 461L424 456L488 447L445 444L493 439L453 431L523 423L475 421L486 417L433 411L458 406L440 401L465 397Z" fill="#d54a34"/>
+        <path d="M70 373L129 363L177 391L223 402L278 413L242 416L343 443L270 437L389 500L342 491L306 483L246 459L149 430L72 436Z M738 379L655 374L592 396L514 410L566 411L469 437L547 429L421 499L497 470L608 447L701 427L734 432Z" fill="#20241f"/>
+        <path d="M94 409L141 405L265 445L204 434L307 475L193 446L120 435L84 443Z M716 414L650 406L541 437L511 459L631 424L533 460L680 435L723 445Z" fill="url(#df-lines)"/>
+        <path d="M366 425L400 441L434 425L400 541Z" fill="url(#df-spine)" opacity=".6"/>
+        <path d="M400 441V540" stroke="#24261e" stroke-width="1.6"/>
+      </g>
+      <g fill="#20241f">
+        <use href="#df-pine" transform="translate(155 410) scale(1.08 1.42)"/>
+        <use href="#df-wood" transform="translate(653 408) scale(-.8 1.57)"/>
+        <use href="#df-wood" transform="translate(185 399) scale(.81 .49)"/>
+        <use href="#df-wood" transform="translate(550 399) scale(.93 .52)"/>
+      </g>
+    </g>
+  </svg>
+</defter-landscape>
+<style>
+  defter-landscape { display: block; color: var(--c-ink); }
+  svg { width: 100%; height: auto; overflow: visible; }
+  @media (prefers-reduced-motion: no-preference) {
+    .sun, .birds, .weather, .grid-print { transition: translate .58s var(--ease-out-expo); }
+    .sun { translate: calc(var(--dx, 0) * 14px) calc(var(--dy, 0) * 11px); }
+    .birds { translate: calc(var(--dx, 0) * 35px) calc(var(--dy, 0) * 28px); }
+    .weather { translate: calc(var(--dx, 0) * -23px) calc(var(--dy, 0) * -9px); }
+    .grid-print { translate: calc(var(--dx, 0) * -7px) calc(var(--dy, 0) * -6px); }
+    .binding { transform-origin: 400px 546px; animation: open-leaves 1.25s var(--ease-out-expo) backwards; }
+    .sun { transform-origin: 400px 410px; animation: sunrise 1.6s var(--ease-out-expo) backwards; }
+    .relief { transform-origin: 400px 433px; animation: lift-plate 1.5s var(--ease-out-expo) backwards; }
+    .grid-print { transform-origin: 400px 294px; animation: calibrate 1.8s var(--ease-out-expo) backwards; }
+    .birds { animation: take-off 2.1s var(--ease-out-expo) backwards; }
+    .weather { animation: drift 3.6s var(--ease-out-expo) backwards; }
+    @keyframes open-leaves { from { transform: scale(.74,.83) translateY(24px); } }
+    @keyframes sunrise { from { transform: translateY(136px) scale(.29); } }
+    @keyframes lift-plate { from { transform: scale(.65,.14); } }
+    @keyframes calibrate { from { transform: rotate(-32deg) scale(.87); opacity: 0; } }
+    @keyframes take-off { from { transform: translate(-68px,119px); opacity: 0; } }
+    @keyframes drift { from { transform: translateX(41px); } }
+  }
+</style>
+
+<script>
+  // İşaretçiyi izleyen dört baskı katmanı. Hareket kısıtlıyken veya dokunmatik
+  // ekranda çizim kendi hâlinde kalır. Ayrı bir animasyon döngüsü çalıştırmaz.
+  if (!customElements.get("defter-landscape")) {
+    customElements.define("defter-landscape", class extends HTMLElement {
+      connectedCallback() {
+        if (!matchMedia("(hover: hover) and (prefers-reduced-motion: no-preference)").matches) return;
+        this.onpointermove = (event) => {
+          const box = this.getBoundingClientRect();
+          this.style.setProperty("--dx", ((event.clientX - box.left) / box.width * 2 - 1).toFixed(2));
+          this.style.setProperty("--dy", ((event.clientY - box.top) / box.height * 2 - 1).toFixed(2));
+        };
+        this.onpointerleave = () => {
+          this.style.removeProperty("--dx");
+          this.style.removeProperty("--dy");
+        };
+      }
+    });
+  }
+</script>
