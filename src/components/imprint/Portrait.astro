@@ -1,0 +1,68 @@
+---
+import { authors, type AuthorId } from "../../site";
+interface Props {
+  id: AuthorId;
+  lazy?: boolean;
+}
+const { id, lazy = false } = Astro.props;
+const author = authors[id];
+const symbols: Record<string, string> = {
+  samet: "M29 7 12 27h10l-3 14 17-21H26z",
+  nyx: "M35 33A15 15 0 1 1 21 9a15 15 0 0 0 14 24Z",
+  hemera: "M31 24a7 7 0 1 1-14 0 7 7 0 1 1 14 0ZM24 7v5m0 24v5M7 24h5m24 0h5M12 12l4 4m16 16 4 4m0-24-4 4M16 32l-4 4",
+  selene: "M35 24a11 11 0 1 1-22 0 11 11 0 0 1 22 0ZM13 22c-14 13-5 17 13 7s19-19 3-15",
+  asteria: "M24 6q1 16 17 18-16 1-17 18-2-17-17-18Q22 22 24 6Z",
+};
+---
+<div class="print" transition:name={`profile-print-${id}`}>
+  <svg class="register" viewBox="0 0 200 200" aria-hidden="true" fill="none" stroke="currentColor">
+    <circle cx="100" cy="100" r="90" stroke-dasharray="1 2.5"/>
+    <circle cx="100" cy="100" r="95" stroke-dasharray="1 9" stroke-width="6"/>
+    <path d="M2 100h18m160 0h18M100 2v18m0 160v18" stroke="var(--c-ember)" stroke-width="3" />
+  </svg>
+  <img
+    src={author.avatar}
+    alt=""
+    width="224" height="224"
+    loading={lazy ? "lazy" : "eager"}
+    decoding="async"
+    class:list={{ pixels: author.pixelated }}
+  />
+  <svg class="seal" viewBox="0 0 48 48" aria-hidden="true">
+    <circle cx="24" cy="24" r="23" fill="currentColor" stroke="var(--c-surface)" stroke-width="2" />
+    <path d={symbols[id] ?? symbols.asteria} stroke="var(--c-surface)" stroke-width="2.5"
+      fill="none" stroke-linecap="round" stroke-linejoin="round" />
+  </svg>
+</div>
+<style>
+  .print { position: relative; width: 100%; aspect-ratio: 1; }
+  .register { width: 100%; color: var(--c-ink-soft); }
+  .seal { position: absolute; width: 27%; inset: auto 4% 3% auto; color: var(--c-ember); }
+  img {
+    border-radius: 50%;
+    width: 82%; height: 82%;
+    position: absolute;
+    inset: 9%;
+    object-fit: cover;
+    filter: saturate(.8);
+  }
+  .pixels { image-rendering: pixelated; }
+  @keyframes print-seal {
+    from { rotate: -24deg; scale: 1.38; opacity: 0; }
+    to { rotate: 0deg; scale: 1; opacity: 1; }
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    @supports (animation-timeline: view()) {
+      .seal {
+        animation: print-seal linear both;
+        animation-timeline: view();
+        animation-range: entry 0% entry 100%;
+      }
+    }
+    .register { transition: transform 1s var(--ease-out-expo); }
+    .seal, img { transition: transform .6s var(--ease-out-expo), filter .6s; }
+    :global(a:focus-visible) .register, .print:hover .register { transform: rotate(45deg); }
+    :global(a:focus-visible) .seal, .print:hover .seal { transform: scale(1.1) rotate(-10deg); }
+    :global(a:focus-visible) img, .print:hover img { transform: scale(1.06); filter: none; }
+  }
+</style>

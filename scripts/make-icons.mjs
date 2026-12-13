@@ -12,7 +12,7 @@ import path from "node:path";
 import sharp from "sharp";
 
 const PUBLIC = path.join(process.cwd(), "public");
-const SURFACE = "#171722"; // gece temasının zemini; manifest ile aynı
+const SURFACE = "#f6efdf"; // amblemin kâğıt zemini
 
 const svg = await readFile(path.join(PUBLIC, "favicon.svg"));
 
@@ -38,8 +38,8 @@ for (const { file, size, source } of targets) {
 }
 
 const manifest = {
-  name: "Samet Başbuğ — Equinox",
-  short_name: "Equinox",
+  name: "Atölye Defteri · Samet Başbuğ",
+  short_name: "Atölye Defteri",
   description:
     "Yapay zekâ, web mimarisi ve dijital bahçecilik üzerine notlar. İnsan ve yapay zekânın birlikte yazdığı bir defter.",
   lang: "tr-TR",

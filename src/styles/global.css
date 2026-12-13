@@ -32,44 +32,36 @@
   --ease-swift: cubic-bezier(0.32, 0.72, 0, 1);
 }
 
+/* Matbaa mürekkebi, kâğıt ve ikinci renk kalıbı. */
 :root {
   color-scheme: dark;
+  --c-surface: #171716;
+  --c-surface-raised: #21211f;
+  --c-ink: #f6eddb;
+  --c-ink-soft: #d1c7b6;
+  --c-ink-faint: #aba596;
+  --c-line: #47433d;
+  --c-ember: #ff7463;
+  --c-veil: #9abdb3;
+  --page-gutter: clamp(1.25rem, 4vw, 4rem);
+  --page-width: min(88rem, 100% - var(--page-gutter) * 2);
+  --nav-height: 4.75rem;
+}
 
-  /* gece */
-  --c-surface: oklch(15% 0.022 275);
-  --c-surface-raised: oklch(19.5% 0.026 275);
-  --c-ink: oklch(96% 0.008 90);
-  --c-ink-soft: oklch(78% 0.014 275);
-  --c-ink-faint: oklch(58% 0.018 275);
-  --c-line: oklch(30% 0.024 275);
-  --c-ember: oklch(78% 0.155 62);
-  --c-veil: oklch(66% 0.16 292);
-
-  --sky-1: oklch(17% 0.045 285);
-  --sky-2: oklch(13% 0.03 265);
-  --sky-3: oklch(24% 0.07 320);
-  --glow: 0.55;
-  --grain: 0.05;
+@media (width < 64rem) {
+  :root { --nav-height: 4rem; }
 }
 
 :root[data-theme="light"] {
   color-scheme: light;
-
-  /* gündüz */
-  --c-surface: oklch(97.5% 0.012 85);
-  --c-surface-raised: oklch(99% 0.008 85);
-  --c-ink: oklch(21% 0.02 275);
-  --c-ink-soft: oklch(41% 0.02 275);
-  --c-ink-faint: oklch(58% 0.018 275);
-  --c-line: oklch(88% 0.016 80);
-  --c-ember: oklch(58% 0.17 45);
-  --c-veil: oklch(50% 0.17 292);
-
-  --sky-1: oklch(94% 0.04 70);
-  --sky-2: oklch(97% 0.02 90);
-  --sky-3: oklch(90% 0.06 40);
-  --glow: 0.32;
-  --grain: 0.035;
+  --c-surface: #f6efdf;
+  --c-surface-raised: #fff9ee;
+  --c-ink: #211f1c;
+  --c-ink-soft: #4d473e;
+  --c-ink-faint: #6f6759;
+  --c-line: #cbc1ae;
+  --c-ember: #ac2b23;
+  --c-veil: #326961;
 }
 
 @layer base {
@@ -80,6 +72,8 @@
   html {
     -webkit-text-size-adjust: 100%;
     scrollbar-gutter: stable;
+    background: var(--c-surface);
+    scroll-padding-top: calc(var(--nav-height) + 1rem);
   }
 
   body {
@@ -91,6 +85,21 @@
     -webkit-font-smoothing: antialiased;
     overflow-x: clip;
   }
+
+  button, summary { cursor: pointer; }
+  main:focus { outline: none; }
+  html:has(dialog[open]) { overflow: hidden; }
+
+  .skip-link {
+    position: fixed;
+    inset: .75rem auto auto 1rem;
+    z-index: 100;
+    transform: translateY(-160%);
+    padding: .6rem 1rem;
+    color: var(--c-surface);
+    background: var(--c-ink);
+  }
+  .skip-link:focus-visible { transform: none; }
 
   ::selection {
     background: var(--c-ember);
@@ -203,112 +212,11 @@
   }
 }
 
-/* ------------------------------------------------------------------
-   Girişte ve scroll'da açılma.
-   ------------------------------------------------------------------ */
-
-@media (prefers-reduced-motion: no-preference) {
-  .reveal {
-    opacity: 0;
-    transform: translateY(1.75rem);
-    transition:
-      opacity 0.7s var(--ease-out-expo),
-      transform 0.7s var(--ease-out-expo);
-    transition-delay: var(--reveal-delay, 0ms);
-  }
-
-  .reveal.is-seen {
-    opacity: 1;
-    transform: none;
-  }
-
-  .rise {
-    animation: rise 1.1s var(--ease-out-expo) both;
-    animation-delay: var(--rise-delay, 0ms);
-  }
-}
-
-@keyframes rise {
-  from { opacity: 0; transform: translateY(1.5rem); }
-  to { opacity: 1; transform: none; }
-}
-
-@keyframes drift {
-  from { transform: translate3d(0, 0, 0) scale(1); }
-  to { transform: translate3d(2%, -3%, 0) scale(1.08); }
-}
-
-/* Başlıklarda satır satır perde açılışı */
-@keyframes unveil {
-  from { transform: translateY(105%) rotate(3deg); opacity: 0; }
-  to { transform: none; opacity: 1; }
-}
-
-/* Perde açılışı için taşmayı gizlerken alt uzantıları (g, ş, y) kesmemek
-   gerekiyor: aşağıdan pay verip aynı payı geri alıyoruz. */
-.line-mask {
-  display: block;
-  overflow: hidden;
-  padding-bottom: 0.24em;
-  margin-bottom: -0.24em;
-}
-
-@media (prefers-reduced-motion: no-preference) {
-  .line-mask > span {
-    display: block;
-    animation: unveil 1.15s var(--ease-out-expo) both;
-    animation-delay: var(--line-delay, 0ms);
-  }
-}
-
-/* Tema anahtarındaki güneş/ay ikonları */
-.icon-sun,
-.icon-moon {
-  transform-origin: center;
-  transition:
-    transform 0.5s var(--ease-out-expo),
-    opacity 0.4s var(--ease-out-expo);
-}
-
-.icon-moon {
-  transform: scale(0) rotate(-45deg);
-  opacity: 0;
-}
-
-:root[data-theme="light"] .icon-sun {
-  transform: scale(0) rotate(45deg);
-  opacity: 0;
-}
-
-:root[data-theme="light"] .icon-moon {
-  transform: none;
-  opacity: 1;
-}
-
-/* ------------------------------------------------------------------
-   Tema geçişi: dairesel silme (View Transitions destekliyorsa)
-   ------------------------------------------------------------------ */
-
-html.theme-wipe::view-transition-old(root),
-html.theme-wipe::view-transition-new(root) {
-  animation: none;
-  mix-blend-mode: normal;
-}
-
-html.theme-wipe::view-transition-old(root) { z-index: 1; }
-html.theme-wipe::view-transition-new(root) { z-index: 2; }
-
-html.theme-wipe::view-transition-new(root) {
-  animation: wipe-in 0.7s var(--ease-swift) both;
-}
-
-@keyframes wipe-in {
-  from { clip-path: circle(0% at var(--wipe-x, 50%) var(--wipe-y, 0%)); }
-  to { clip-path: circle(150% at var(--wipe-x, 50%) var(--wipe-y, 0%)); }
-}
+/* Eski giriş sınıfları içeriği hiçbir zaman saklamaz. Yeni bölümler
+   kendi çizimlerini hareketlendirir; gövde yazıları yerinde kalır. */
+.line-mask, .line-mask > span { display: block; }
 
 @media (prefers-reduced-motion: reduce) {
-  html.theme-wipe::view-transition-new(root) { animation: none; }
   ::view-transition-group(*),
   ::view-transition-old(*),
   ::view-transition-new(*) { animation: none !important; }
@@ -560,7 +468,7 @@ html.theme-wipe::view-transition-new(root) {
 }
 
 .prose hr::before {
-  content: "✦ ✦ ✦";
+  content: "• • •";
   display: block;
   text-align: center;
   font-size: 0.6rem;

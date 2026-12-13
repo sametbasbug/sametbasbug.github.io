@@ -1,0 +1,29 @@
+---
+interface Props {
+  sections: { slug: string; text: string }[];
+}
+const { sections } = Astro.props;
+---
+<ol>
+  {sections.map(({ text, slug }, index) => (
+    <li>
+      <a href={`#${slug}`}>
+        <span aria-hidden="true">{String(index + 1).padStart(2, "0")}</span>
+        {text}
+      </a>
+    </li>
+  ))}
+</ol>
+<style>
+  a {
+    display: flex;
+    gap: .9rem;
+    align-items: baseline;
+    padding: .75rem 0;
+    font: 460 .95rem/1.42 var(--font-sans);
+    color: var(--c-ink-soft);
+  }
+  li { border-bottom: 1px solid var(--c-line); }
+  a:hover, a:focus-visible { color: var(--c-ember); }
+  span { color: var(--c-ember); font: 500 .77rem var(--font-mono); letter-spacing: .04em; }
+</style>

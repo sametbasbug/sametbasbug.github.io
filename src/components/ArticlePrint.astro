@@ -1,0 +1,274 @@
+---
+import type { Post } from "../lib/posts";
+import { sigilId } from "../lib/sigil";
+
+interface Props {
+  post: Post;
+  instance?: string;
+}
+
+const { post, instance = "plate" } = Astro.props;
+const id = sigilId(instance + post.id);
+const hatch = `url(#${id}-lines)`;
+const shadow = `url(#${id}-shade)`;
+// Yazının konusu kalıbı, başlığı da baskıdaki güneşin ve taramanın yerini belirler.
+const seed = parseInt(sigilId(post.data.title).slice(1), 36);
+const motifs = [
+  ["map", /hoi4/],
+  ["orbit", /orbit/],
+  ["globe", /atlas|sosyal-medya/],
+  ["door", /siteler-ajan/],
+  ["search", /googleda/],
+  ["bulb", /tema-flash|deneyi-yapiyorum/],
+  ["terminal", /equinox-local|teknik-borc|arama-rehberi/],
+  ["garden", /bahc|modernizasyon/],
+  ["game", /signal-drift/],
+  ["blocks", /mimari|kabuga-gecis/],
+  ["paper", /pages-cms|haber-deneyi/],
+] as const;
+const plate = motifs.find(([, pattern]) => pattern.test(post.id))?.[0] ?? "quill";
+const paper = "#ebdfc5";
+const ink = "#252623";
+const red = "#c53e2e";
+---
+
+{post.data.cover ? (
+  <img class="print" loading="lazy" decoding="async" src={post.data.cover} alt={post.data.coverAlt ?? ""} />
+) : (
+  <svg class="print" viewBox="0 0 360 200" aria-hidden="true" fill="none" stroke={ink} stroke-linejoin="round" stroke-linecap="round">
+    <defs>
+      <pattern id={id + "-lines"} patternUnits="userSpaceOnUse" width="4" height="4" patternTransform={`rotate(${32 + seed % 19})`}>
+        <path d="M0 0V4" stroke-width="1.7" />
+      </pattern>
+      <pattern id={id + "-shade"} patternUnits="userSpaceOnUse" width="3" height="3" patternTransform="rotate(-30)">
+        <path d="M0 0V3M1 0V3" stroke-width="1.15" />
+      </pattern>
+    </defs>
+    <path fill={paper} stroke="none" d="M0 0H360V200H0z" />
+    <g stroke-width=".65" opacity=".7">
+      <path d="M10 15h10m-5-5v10M340 15h10m-5-5v10M10 185h10m-5-5v10m320-5h10m-5-5v10" />
+      <path opacity=".55" stroke-dasharray="2 4" d="M28 100H332M180 6V194M60 20V180M300 20V180" />
+      <circle cx="180" cy="100" r="85" stroke-dasharray="1 4" />
+      <path d="M25 89h8m-6 4h4m-4 14h4m-6 4h8M327 89h8m-6 4h4m-4 14h4m-6 4h8" />
+    </g>
+
+    {plate !== "orbit" && (
+      <g class="sun">
+        <circle cx={plate === "map" ? 105 : 222 + seed % 20} cy={63 + seed % 17} r={44 + seed % 12} fill={red} stroke="none" />
+      </g>
+    )}
+    {plate === "map" && (
+      <g stroke-width="1.6">
+        <path d="M56 159l10-7 115 14 90-28-13 14-79 28z" fill={shadow} stroke="none" />
+        <path d="M55 152l32-93 53 15 49-30 71 23-16 91-66 16-53-12z" fill={paper} />
+        <path d="M125 162l15-88 49-30-11 130z" fill={hatch} />
+        <path d="M87 59l18 5-12 14 5 11-8 7 8 6-24 12-8 14zm42 78 16-19 9-3 3-21 17-12 14 1-6 39-19 6-6 21-15 2-6 10-11-2z" fill={ink} />
+        <path d="M76 143q9-25 22-20t16-8 15-14q9-17 25-22t26-16M71 148q10-28 27-21t19-10 15-14q12-16 21-18t31-19M184 134l15 9 17-11 8 14 19-7" stroke-width=".8" />
+        <path d="M116 94l-10 9m0-10 10 10m-8-4q-25 54 33 33t81-23" stroke={red} stroke-dasharray="4 3" stroke-width="2" />
+        <g transform="translate(232 92)">
+          <circle r="58" fill={ink}/><circle r="54" fill={paper}/>
+          <circle r="48" stroke-width="5" stroke-dasharray="1 3.18"/>
+          <circle r="40" stroke-width=".8"/>
+          <path d="M-28-28L-5-7 28-28 7-5 28 28 5 7-28 28-7 5Z" fill={hatch} />
+          <path d="M0-45L7-7 45 0 7 7 0 45-7 7-45 0-7-7z" fill={paper}/>
+          <path d="M0 0V-45L7-7ZM0 0H45L7 7ZM0 0V45L-7 7ZM0 0H-45L-7-7Z" fill={ink}/>
+          <path d="M-18 30l12-35 24-25L6 5z" fill={red} />
+          <circle r="4" fill={paper}/>
+        </g>
+      </g>
+    )}
+    {plate === "terminal" && (
+      <g stroke-width="2">
+        <path d="M47 162l200-20 76 5-138 33z" fill={hatch} stroke="none"/>
+        <path d="M220 145q80 13 65-15t-24-10q-8 16 17 21t-6 22" />
+        <path d="M258 163q10-15 23-4l4 6-15 6-19-2Z" fill={paper}/>
+        <path d="M266 157l6 7 11-3" stroke-width="1" />
+        <path d="M109 38l47-13 100 11-6 88-20 17-86-3-36-8Z" fill={paper} />
+        <path d="M109 38l47-13 100 11-50 14z" fill={hatch} />
+        <path d="M206 50l50-14-5 89-45 18Z" fill={shadow} />
+        <path d="M114 126l2 15 88 12 39-17 1-12" fill={ink}/>
+        <path d="M109 38l97 12 1 92-99-12z" fill={paper}/>
+        <path d="M118 50l79 10-1 50-79-10z" fill={hatch} />
+        <path d="M127 54l66 9-1 41-69-8 1-39z" fill={ink}/>
+        <path d="M132 67l6 5-6 4m10 1 12 2" stroke={paper} />
+        <path d="M132 85l27 3" stroke={red} stroke-width="3"/>
+        <path d="M158 120l38 5M216 79l27-9m-27 13 27-9m-27 13 27-9m-27 13 27-9" stroke-width="3"/>
+        <path d="M119 113l8 1v8l-8-1z" fill={red} stroke="none"/>
+        <path d="M74 155l36-16 111 14-30 23-117-14z" fill={ink}/>
+        <path d="M74 155l36-16 111 14-31 17z" fill={paper}/>
+        <path d="M100 147l97 13m-90-17 97 13m-112-5 97 13" stroke-dasharray="4 3" stroke-width="2.5"/>
+        <path d="M103 154l38 5" />
+      </g>
+    )}
+    {plate === "orbit" && (
+      <g>
+        <circle class="sun" cx={160 + seed % 34} cy="98" r="63" fill={red} stroke="none" />
+        <g transform={`translate(180 100) rotate(${-28 + seed % 12})`}>
+          <ellipse rx="149" ry="28" stroke-width="1.3"/>
+          <ellipse rx="138" ry="39" stroke-dasharray="3 3"/>
+          <ellipse rx="105" ry="50" transform="rotate(75)" stroke-width=".9"/>
+          <circle cx="114" cy="-18" r="5" fill={ink}/>
+          <circle cx="-129" cy="14" r="3" fill={ink}/>
+          <path d="M-49 0H50M0-50V47" stroke-width="4"/>
+          <path d="M-97-23h64v46h-64zm130 0h64v46H33z" stroke-width="3" fill={ink}/>
+          <path d="M-82-23v46m15 0v-46m15 0v46m15 0v-46m-60 11h64m0 12h-64m0 12h64M48-23v46m15 0v-46m15 0v46m15 0v-46m-60 11h64m0 12H33m0 12h64" stroke={paper} stroke-width="1.25"/>
+          <path d="M-22 28v-57l8-7 35 1 4 58-10 8z" fill={paper} stroke-width="2"/>
+          <path d="M13-27l8-8 4 58-10 8zM-22-29l35 2 8-8-35-1z" fill={shadow} />
+          <path d="M-16-21H7v30h-23z" fill={hatch}/>
+          <path d="M-15 18h21m-21 4h21M-5-32v-25m-13 6q10 9 26-1M-25-58q20 17 42-1M-27 46q27-23 54 0z" fill={ink} stroke-width="2"/>
+        </g>
+      </g>
+    )}
+    {plate === "door" && (
+      <g stroke-width="2">
+        <path d="M54 172l134-21 103 13-117 16z" fill={hatch} stroke="none" />
+        <path d="M126 157V68a54 54 0 0 1 108 0v89Z" fill={paper}/>
+        <path d="M135 157V68a45 45 0 0 1 90 0v89Z" fill={ink}/>
+        <path d="M144 153V70a36 36 0 0 1 72 0v83Z" fill={hatch}/>
+        <path d="M134 157h91l12 9H124z" fill={paper}/>
+        <path d="M135 157V72l-46-8v106Z" fill={paper}/>
+        <path d="M128 150V79l-32-6v86Z" fill={shadow}/>
+        <circle cx="99" cy="116" r="5" fill={red}/>
+        <path d="M225 157V72l46-8v106Z" fill={paper}/>
+        <path d="M232 150V79l32-6v86Z" fill={shadow}/>
+        <circle cx="261" cy="116" r="5" fill={red}/>
+        <circle cx="180" cy="83" r="22" fill={red} />
+        <path d="M151 148l29-52 29 52z" fill={paper}/>
+        <path d="M167 135h26m-22-7h18m-15-6h12" />
+      </g>
+    )}
+    {plate === "game" && (
+      <g stroke-width="2">
+        <path d="M64 166l127-12 91 12-105 10z" fill={hatch} stroke="none"/>
+        <path d="M180 80q-4-42-48-32T99 18" stroke-width="5"/>
+        <g transform="rotate(-9 180 112)">
+          <path d="M87 89Q93 61 142 78H218Q260 61 273 89L289 144Q291 183 253 173L215 140H145L107 173Q61 183 71 144Z" fill={ink}/>
+          <path d="M87 81Q93 53 142 70H218Q260 53 273 81L289 136Q291 175 253 165L215 132H145L107 165Q61 175 71 136Z" fill={paper}/>
+          <circle cx="119" cy="104" r="31" fill={hatch}/>
+          <path d="M96 97h16V81h14v16h16v14h-16v16h-14v-16H96z" fill={ink}/>
+          <path d="M163 100h34M163 95h34M163 90h34"/>
+          <path d="M163 119l11-4m12 4 11-4" stroke-width="6"/>
+          <circle cx="228" cy="108" r="11" fill={red}/>
+          <circle cx="251" cy="93" r="11" fill={ink}/>
+          <path d="M99 145l-15 5m22-10-23 6m165-17 32 9m-26-3 25 7m-17 0 15 4"/>
+        </g>
+      </g>
+    )}
+    {plate === "paper" && (
+      <g stroke-width="1.75">
+        <path d="M57 151l179-49 65 50-129 28z" fill={hatch} stroke="none"/>
+        <g transform="rotate(-11 175 105)">
+          <path d="M75 52h184v105H86q-11 0-11-9Z" fill={ink}/>
+          <path d="M80 76h20v75H88q-8 0-8-9Z" fill={hatch}/>
+          <path d="M95 42h174v99q0 12-9 12H87q8-3 8-12z" fill={paper}/>
+          <path d="M104 52h156m-156 19h156m-156 3h156" />
+          <path d="M110 61h139" stroke-width="10" stroke-dasharray="22 3 32 4 17 3 25 3"/>
+          <path d="M107 82h72v41h-72z" fill={hatch}/>
+          <circle cx="148" cy="98" r="12" stroke="none" fill={red}/>
+          <path d="M107 122l21-24 25 19 14-15 12 20z" fill={ink}/>
+          <path d="M188 84h70m-70 6h64m-64 6h70m-70 6h67m-67 6h56m-56 6h68m-68 6h70m-70 6h44m-125 5h148m-148 6h153m-153 6h141" />
+        </g>
+      </g>
+    )}
+    {plate === "search" && (
+      <g stroke-width="2">
+        <path d="M76 137l79-83 97 30-71 83z" fill={paper} />
+        <path d="M94 137l30-32m-17 36 22-26m-13 29 61 14m-53-22 21 5m-9-14 48 11m-56-6 49 12M224 88l18 3-21 22" />
+        <path d="M194 100l36 22-12 19-33-25z" fill={hatch}/>
+        <path d="M214 142l19-24 57 32q8 22-16 27z" fill={ink}/>
+        <path d="M236 125l48 28M225 130l47 30" stroke={paper} />
+        <circle cx="156" cy="82" r="57" fill={ink}/>
+        <circle cx="156" cy="82" r="50" fill={paper} />
+        <circle cx="156" cy="82" r="46" stroke-width="1" />
+        <path d="M119 84Q157 44 193 84Q157 121 119 84Z" fill={hatch}/>
+        <circle cx="156" cy="83" r="17" fill={red}/>
+        <circle cx="156" cy="83" r="9" fill={ink}/>
+        <circle cx="161" cy="78" r="3.5" fill={paper} stroke="none"/>
+      </g>
+    )}
+    {plate === "globe" && (
+      <g stroke-width="2">
+        <path d="M85 172l117-15 79 8-87 15z" fill={hatch} stroke="none" />
+        <path d="M140 172l9-10 24-6v-18h14v18l24 6 9 10z" fill={ink}/>
+        <path d="M155 166h48" stroke={paper}/>
+        <g transform="rotate(23 180 89)">
+          <path d="M180 17v147M180 18a70 70 0 0 0 0 140" stroke-width="5"/>
+          <circle cx="180" cy="89" r="60" fill={paper}/>
+          <ellipse cx="180" cy="89" rx="36" ry="60" fill={hatch}/>
+          <path d="M180 29v120M120 89h120M128 59q52 15 104 0m-104 60q52-15 104 0M144 42q36 9 72 0m-72 94q36-9 72 0" stroke-width="1"/>
+          <path d="M143 55l22-9 13 4-7 11 5 6-16 12-4 9 10 7-7 3-22-22 6-10-8-3zm17 42 18 1 14 9-9 11-5 1-8 19-6-18-10-13zm53-43 11 10-17 10 5 10 14 2-4 23-13 17-6-24-15-9 4-14 12-2-10-11z" fill={ink}/>
+          <circle cx="198" cy="71" r="5" fill={red} stroke={paper}/>
+        </g>
+      </g>
+    )}
+    {plate === "bulb" && (
+      <g stroke-width="2">
+        <path d="M97 172l100-9 62 5-86 9z" fill={hatch} stroke="none"/>
+        <path d="M91 72h21M91 42l25 10M125 18l9 17m43-23v11m37-2-6 11m55 15-17 8m25 38-24-4m3 52-19-13m-114-22-35 15" stroke-width="2.8"/>
+        <path d="M161 136q0-14-16-25a45 45 0 1 1 69 0q-15 14-15 25z" fill={paper}/>
+        <path d="M184 37q-68 17-25 69l12 31h-11q0-13-17-28-34-60 41-72z" fill={hatch}/>
+        <path d="M174 136l-14-54 10 8 9-11 9 11 12-8-14 54M163 126h34"/>
+        <path d="M159 133h42l-3 22-11 12h-15l-11-12z" fill={ink}/>
+        <path d="M164 141l32-4m-32 10 32-4m-32 10 32-4" stroke={paper}/>
+        <path d="M191 49q21 7 23 25" stroke={red} stroke-width="4"/>
+      </g>
+    )}
+    {plate === "blocks" && (
+      <g stroke-width="1.7">
+        <path d="M33 140l134-19 167 5-95 46z" fill={hatch} stroke="none" />
+        {[[-47,47], [47,47], [0,0]].map(([x,y]) => (
+          <g transform={`translate(${x} ${y})`}>
+            <path d="M133 52l47-23 47 23v47l-47 23-47-23z" fill={paper}/>
+            <path d="M133 52l47 23v47l-47-23Z" fill={hatch}/>
+            <path d="M180 75l47-23v47l-47 23Z" fill={shadow}/>
+            <path d="M161 52l19-10 19 10-19 10Z" fill={x === 0 ? red : ink}/>
+          </g>
+        ))}
+      </g>
+    )}
+    {plate === "garden" && (
+      <g stroke-width="1.7">
+        <path d="M69 169l132-16 75 7-80 15z" stroke="none" fill={hatch}/>
+        <path d="M114 125l19 36 59 10 43-22-2-28z" fill={ink} />
+        <path d="M97 115l65-20 89 18-65 28z" fill={paper} />
+        <path d="M97 115v32l90 20v-26z" fill={hatch}/>
+        <path d="M187 141l64-28v30l-64 24z" fill={paper}/>
+        <path d="M192 146l53-24m-51 28 49-22m-49 28 50-22" stroke-width="1"/>
+        <path d="M120 116l49-13 56 13-41 17z" fill={ink}/>
+        <path d="M173 116Q149 72 186 21m-15 71q-11-22-51-29m49 21 32-23m-27 52 49-24" stroke-width="3" />
+        <path d="M164 79Q102 89 94 41Q155 39 164 79ZM169 74Q151 27 197 19Q203 56 169 74ZM173 81Q178 38 243 37Q221 78 173 81ZM187 104Q203 76 258 79Q232 116 187 104Z" fill={paper}/>
+        <path d="M164 79Q102 89 94 41ZM169 74Q151 27 197 19ZM173 81Q178 38 243 37ZM187 104Q203 76 258 79Z" fill={shadow} />
+      </g>
+    )}
+    {plate === "quill" && (
+      <g stroke-width="1.8">
+        <path d="M57 161l142-32 108 20-131 31z" fill={hatch} stroke="none"/>
+        <path d="M61 150l77-35 146 23-88 38z" fill={paper}/>
+        <path d="M90 147l36-15m-25 20 62-27m-44 29 52-23m-40 26 30-14m-20 17 41-18" stroke-width="1.1"/>
+        <path d="M174 160l28-23-3-10 12-9 16 12-7 17h-10z" fill={paper}/>
+        <path d="M174 160l32-25m-32 25 36-13 10 0-10-8" fill={ink}/>
+        <path d="M197 127l25 21 69-87-18-16z" fill={ink}/>
+        <path d="M207 124l66-68m-61 72 68-67" stroke={paper} />
+        <path d="M212 107l25 21 4-5-25-21z" fill={red} />
+        <path d="M82 133l11-60 17-6 2-19 43 6-2 16 16 12-3 59-42 16z" fill={ink}/>
+        <path d="M93 73l36 13-4 62-33-16zM112 48l43 6-2 12-42-6z" stroke={paper} fill={shadow}/>
+        <path d="M135 99l28-10-2 39-27 9z" fill={paper}/>
+        <path d="M148 103q-16 23-1 21t1-21" fill={red} stroke="none"/>
+        <path d="M110 47q9-12 44 5z" fill={paper}/>
+      </g>
+    )}
+  </svg>
+)}
+
+<style>
+  .print {
+    display: block;
+    width: 100%;
+    aspect-ratio: 9 / 5;
+    object-fit: cover;
+  }
+  @media (hover: hover) and (prefers-reduced-motion: no-preference) {
+    .sun { transition: transform .7s var(--ease-out-expo); }
+    :global(a:hover) .sun { transform: translateY(-6px); }
+  }
+</style>

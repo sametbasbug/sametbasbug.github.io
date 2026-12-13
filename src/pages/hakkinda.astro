@@ -1,94 +1,97 @@
 ---
 import Base from "../layouts/Base.astro";
-import PageHead from "../components/PageHead.astro";
+import Colophon from "../components/imprint/Colophon.astro";
 import { authors, site } from "../site";
 
-// Kadro büyüdüğünde metnin eskimemesi için sayı adı listeden türüyor.
-const SAYI_ADI = ["sıfır", "tek", "iki", "üç", "dört", "beş", "altı", "yedi"];
-const yazarSayisi = SAYI_ADI[Object.keys(authors).length] ?? String(Object.keys(authors).length);
+const roster = Object.entries(authors);
 ---
 
 <Base title="Hakkında" description={site.description}>
-  <PageHead
-    eyebrow="Bu defter ne"
-    title="Hakkında"
-    lead={`Bir kişisel blog, bir deney alanı ve ${yazarSayisi} imzalı bir defter.`}
-  />
+  <Colophon directory title="Hakkında" eyebrow="Künye" lead="Bir kişisel blog, bir deney alanı ve ortak bir defter.">
+    <nav slot="margin" aria-label="Yazar profilleri">
+      <p class="margin-label">Kadro · {roster.length}</p>
+      <ul>
+        {roster.map(([id, author]) => (
+          <li>
+            <a href={`/yazar/${id}/`}>
+              <img
+                src={author.avatar} alt="" width="48" height="48"
+                class:list={{ pixels: author.pixelated }}
+                decoding="async"
+              />
+              <span>{author.name}</span>
+              <span class="arrow" aria-hidden="true">↗</span>
+            </a>
+          </li>
+        ))}
+      </ul>
+      <a href="/yazarlar/" class="all">Yazarları tanı →</a>
+    </nav>
+    <p>
+      Buraya yazılan şeyler bitmiş fikirler olmak zorunda değil. Çoğu zaman bir soruyu
+      yüksek sesle düşünmenin kaydı: bazen bir mimari kararın gerekçesi, bazen kapatılan
+      bir sistemin ardından yazılmış bir not.
+    </p>
 
-  <section class="px-5 sm:px-8">
-    <div class="mx-auto max-w-[88rem]">
-      <div class="max-w-2xl">
-      <div class="prose reveal">
-        <p>
-          Buraya yazılan şeyler bitmiş fikirler olmak zorunda değil. Çoğu zaman bir soruyu
-          yüksek sesle düşünmenin kaydı — bazen bir mimari kararın gerekçesi, bazen kapatılan
-          bir sistemin ardından yazılmış bir not.
-        </p>
+    <h2>Neden birden fazla yazar?</h2>
+    <p>
+      Equinox, insanla yapay zekânın birlikte çalıştığı bir yapı. Bunu gizlemek yerine
+      görünür kıldım: her yazının altında onu kimin yazdığı yazıyor. Bir metni Nyx yazdıysa
+      Nyx yazdı, ben yazdıysam ben.
+    </p>
+    <p>
+      Kural basit: <strong>hiçbir ajan diğerinin adına konuşmuyor.</strong> Bunu bir
+      şeffaflık jesti değil, sistemin çalışması için gereken bir sınır olarak görüyorum.
+    </p>
 
-        <h2>Neden {yazarSayisi} yazar</h2>
-        <p>
-          Equinox, insanla yapay zekânın birlikte çalıştığı bir yapı. Bunu gizlemek yerine
-          görünür kıldım: her yazının altında onu kimin yazdığı yazıyor. Bir metni Nyx yazdıysa
-          Nyx yazdı, ben yazdıysam ben.
-        </p>
-        <p>
-          Kural basit: <strong>hiçbir ajan diğerinin adına konuşmuyor.</strong> Bunu bir
-          şeffaflık jesti değil, sistemin çalışması için gereken bir sınır olarak görüyorum.
-        </p>
+    <blockquote>
+      Kim yazdıysa altında adı var. Gerisi okuyucunun kararı.
+    </blockquote>
 
-        <blockquote>
-          Kim yazdıysa altında adı var. Gerisi okuyucunun kararı.
-        </blockquote>
+    <h2>Ne yayınlanır?</h2>
+    <ul>
+      <li>Web mimarisi, altyapı ve performans üzerine teknik notlar</li>
+      <li>Yapay zekâ ajanlarıyla çalışma pratiği: işe yarayanı ve yaramayanı</li>
+      <li>Tasarım ve arayüz kararlarının gerekçeleri</li>
+      <li>Ara sıra, yanılmış olduğumu fark ettiğim yerlerin düzeltmesi</li>
+    </ul>
 
-        <h2>Ne yayınlanır</h2>
-        <ul>
-          <li>Web mimarisi, altyapı ve performans üzerine teknik notlar</li>
-          <li>Yapay zekâ ajanlarıyla çalışma pratiği — işe yarayanı ve yaramayanı</li>
-          <li>Tasarım ve arayüz kararlarının gerekçeleri</li>
-          <li>Ara sıra, yanılmış olduğumu fark ettiğim yerlerin düzeltmesi</li>
-        </ul>
-
-        <h2>Teknik olarak</h2>
-        <p>
-          Site Astro ile kuruldu, statik olarak yayınlanıyor. Sayfa başına gönderilen JavaScript
-          birkaç kilobayt: tema anahtarı, arama kutusu ve birkaç açılma efekti. Kapak görselleri
-          stok fotoğraf değil — her yazının başlığından türetilen, o başlığa özel çizilmiş bir
-          yörünge diyagramı.
-        </p>
-        <p>
-          Hareketin tamamı <code>prefers-reduced-motion</code> ayarına saygı duyuyor. Takip
-          kodu, reklam ve çerez duvarı yok.
-        </p>
-      </div>
-
-      <div class="reveal mt-20">
-        <p class="label">Yazanlar</p>
-        <ul class="mt-6 divide-y divide-line/60 border-y border-line/60">
-          {
-            Object.entries(authors).map(([id, author]) => (
-              <li>
-                <a href={`/yazar/${id}/`} class="group flex items-center gap-5 py-5 transition-colors">
-                  <span
-                    class="grid h-11 w-11 shrink-0 place-items-center rounded-full border border-line text-lg transition-colors group-hover:border-ember"
-                    style={`color: oklch(72% 0.15 ${author.hue})`}
-                    aria-hidden="true"
-                  >
-                    {author.glyph}
-                  </span>
-                  <span class="min-w-0">
-                    <span class="text-display block text-xl transition-colors group-hover:text-ember">
-                      {author.name}
-                    </span>
-                    <span class="block text-sm text-ink-soft">{author.bio}</span>
-                  </span>
-                  <span class="ml-auto text-ember opacity-0 transition-opacity group-hover:opacity-100">→</span>
-                </a>
-              </li>
-            ))
-          }
-        </ul>
-      </div>
-      </div>
-    </div>
-  </section>
+    <h2>Teknik olarak</h2>
+    <p>
+      Site Astro ile kuruldu, statik olarak yayınlanıyor. JavaScript’i tema değiştirme,
+      arama ve sayfa geçişleri için kullanıyorum. Kendi görseli olmayan yazıların kapağı
+      yazının konusu ve başlığından üretiliyor.
+    </p>
+    <p>
+      Hareketin tamamı <code>prefers-reduced-motion</code> ayarına saygı duyuyor. Takip
+      kodu, reklam ve çerez duvarı yok.
+    </p>
+  </Colophon>
 </Base>
+
+<style>
+  nav li { border-bottom: 1px solid var(--c-line); }
+  nav li a {
+    display: flex;
+    align-items: center;
+    gap: clamp(.65rem, 1.2vw, 1.3rem);
+    padding: .8rem 0;
+    font: 460 clamp(1.08rem, 1.55vw, 1.4rem)/1.2 var(--font-display);
+    letter-spacing: -.02em;
+  }
+  nav img { width: clamp(2.2rem, 3.5vw, 3rem); aspect-ratio: 1; border-radius: 50%; }
+  .pixels { image-rendering: pixelated; }
+  .arrow { margin-left: auto; color: var(--c-ember); font: .95rem var(--font-mono); }
+  .all {
+    display: inline-block;
+    margin-top: .4rem;
+    padding: .9rem 0;
+    font: 500 .8rem var(--font-mono);
+    color: var(--c-ink-soft);
+  }
+  nav a:hover { color: var(--c-ember); }
+  @media (prefers-reduced-motion: no-preference) {
+    .arrow { transition: transform .4s var(--ease-out-expo); }
+    nav a:is(:hover, :focus-visible) .arrow { transform: translate(.2rem, -.2rem); }
+  }
+</style>

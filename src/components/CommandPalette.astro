@@ -1,334 +1,266 @@
----
-/**
- * Komut paleti — ⌘K / Ctrl+K ya da "/" ile açılır. Yazı arama, sayfa
- * gezinme ve tema değiştirme tek yerde. Veri build sırasında gömülüyor;
- * ağ isteği yok.
- */
-import { getPosts } from "../lib/posts";
-import { authors, formatDate, site, type NavItem } from "../site";
-
-const posts = await getPosts();
-
-type PaletteItem = {
-  kind: string;
-  label: string;
-  hint: string;
-  href: string;
-  glyph: string;
-  terms: string;
-  /** Site dışına çıkan bağlantı: yeni sekmede açılır. */
-  external?: boolean;
-};
-
-const items: PaletteItem[] = [
-  ...posts.map((post) => ({
-    kind: "yazı",
-    label: post.data.title,
-    hint: `${authors[post.data.author].name} · ${formatDate(post.data.date)}`,
-    href: `/yazi/${post.id}/`,
-    glyph: authors[post.data.author].glyph,
-    terms: `${post.data.title} ${post.data.summary} ${post.data.tags.join(" ")}`.toLocaleLowerCase("tr"),
-  })),
-  ...([{ href: "/", label: "Ana Sayfa" }, ...site.nav] as NavItem[]).map((page) => ({
-    kind: "sayfa",
-    label: page.label,
-    hint: page.external ? new URL(page.href).host : page.href,
-    href: page.href,
-    glyph: page.external ? "↗" : "→",
-    terms: `${page.label} ${page.href}`.toLocaleLowerCase("tr"),
-    external: page.external,
-  })),
-  ...Object.entries(authors).map(([id, author]) => ({
-    kind: "yazar",
-    label: author.name,
-    hint: author.role,
-    href: `/yazar/${id}/`,
-    glyph: author.glyph,
-    terms: `${author.name} ${author.role} yazar`.toLocaleLowerCase("tr"),
-  })),
-  {
-    kind: "eylem",
-    label: "Temayı değiştir",
-    hint: "gündüz ↔ gece",
-    href: "#theme",
-    glyph: "◐",
-    terms: "tema gece gündüz karanlık aydınlık theme",
-  },
-  {
-    kind: "eylem",
-    label: "RSS akışı",
-    hint: "/rss.xml",
-    href: "/rss.xml",
-    glyph: "✦",
-    terms: "rss besleme akış feed abone",
-  },
-];
----
-
-<div id="palette" class="palette" role="dialog" aria-modal="true" aria-label="Komut paleti">
-  <div class="palette__scrim" data-close></div>
-
-  <div class="palette__panel">
-    <div class="flex items-center gap-3 border-b border-line/70 px-5 py-4">
-      <span class="text-ember" aria-hidden="true">✦</span>
-      <input
-        id="palette-input"
-        type="text"
-        role="combobox"
-        aria-expanded="true"
-        aria-controls="palette-list"
-        aria-autocomplete="list"
-        autocomplete="off"
-        spellcheck="false"
-        placeholder="Ara: yazı, sayfa, tema"
-        class="w-full bg-transparent text-base text-ink outline-none placeholder:text-ink-faint"
-      />
-      <kbd class="rounded border border-line px-1.5 py-0.5 font-mono text-[0.6rem] text-ink-faint">ESC</kbd>
-    </div>
-
-    <ul id="palette-list" role="listbox" class="max-h-[min(26rem,60svh)] overflow-y-auto py-2">
-      {
-        items.map((item, index) => (
-          <li>
-            <a
-              href={item.href}
-              target={item.external ? "_blank" : undefined}
-              rel={item.external ? "noreferrer" : undefined}
-              role="option"
-              aria-selected={index === 0 ? "true" : "false"}
-              class="palette__item"
-              data-terms={item.terms}
-              data-kind={item.kind}
-            >
-              <span class="palette__glyph" aria-hidden="true">
-                {item.glyph}
-              </span>
-              <span class="min-w-0 flex-1">
-                <span class="block truncate text-sm text-ink">{item.label}</span>
-                <span class="block truncate text-xs text-ink-faint">{item.hint}</span>
-              </span>
-              <span class="label shrink-0 text-[0.55rem]">{item.kind}</span>
-            </a>
-          </li>
-        ))
-      }
-      <li id="palette-empty" class="hidden px-5 py-10 text-center text-sm text-ink-faint">
-        Eşleşme yok.
-      </li>
-    </ul>
-
-    {/* Klavye ipuçları: palet artık dokunmatikte de açılıyor, orada bu satır
-        yanıltıcı olurdu — fiziksel işaretçisi olan cihazlara saklıyoruz. */}
-    <div class="palette__hints flex items-center gap-4 border-t border-line/70 px-5 py-2.5 text-[0.65rem] text-ink-faint">
-      <span><kbd class="font-mono">↑↓</kbd> gez</span>
-      <span><kbd class="font-mono">↵</kbd> aç</span>
-      <span class="ml-auto"><kbd class="font-mono">T</kbd> tema</span>
-    </div>
+<dialog id="palette" aria-label="Defterde ara" transition:persist="palette">
+  <div class="query">
+    <svg viewBox="0 0 24 24" width="22" height="22" stroke="currentColor" stroke-width="1.7"
+      fill="none" stroke-linecap="round" aria-hidden="true">
+      <circle cx="10" cy="10" r="7.25" />
+      <path d="m15.3 15.3 6 6" />
+    </svg>
+    <input id="palette-input" type="text" role="combobox" aria-expanded="true"
+      aria-controls="palette-list" aria-autocomplete="list" autocomplete="off" autofocus
+      autocapitalize="off" spellcheck="false" placeholder="Yazı, terim veya yazar ara"
+      aria-label="Yazı, terim, yazar, sayfa veya eylem ara" />
+    <button type="button" data-close aria-label="Aramayı kapat">
+      <svg width="20" height="20" viewBox="0 0 20 20" stroke="currentColor" stroke-width="1.6"
+        fill="none" stroke-linecap="round" aria-hidden="true">
+        <path d="M4 4l12 12M16 4 4 16" />
+      </svg>
+    </button>
   </div>
-</div>
+  <div class="result-list" id="palette-list" role="listbox" aria-label="Sonuçlar"></div>
+  <template id="result-template">
+    <a class="result" role="option" tabindex="-1" aria-selected="false">
+      <span class="kind"></span>
+      <span class="info"><strong></strong><small></small></span>
+      <span class="arrow" aria-hidden="true">→</span>
+    </a>
+  </template>
+  <div class="status">
+    <span id="palette-status" role="status"></span>
+    <a href="/yazilar/" hidden>Arşivi aç →</a>
+    <span class="keys"><kbd>↑↓</kbd> gezin &nbsp; <kbd>Enter</kbd> aç &nbsp; <kbd>Esc</kbd> kapat</span>
+  </div>
+</dialog>
 
 <style>
-  @media (hover: none) and (pointer: coarse) {
-    .palette__hints {
-      display: none;
-    }
-  }
-
-  .palette {
-    position: fixed;
-    inset: 0;
-    z-index: 90;
-    display: none;
-    padding: max(6vh, 3rem) 1rem 2rem;
-  }
-
-  .palette.is-open {
-    display: block;
-  }
-
-  .palette__scrim {
-    position: absolute;
-    inset: 0;
-    background: color-mix(in oklab, var(--c-surface) 62%, transparent);
-    backdrop-filter: blur(6px);
-    animation: fade-in 0.25s ease both;
-  }
-
-  .palette__panel {
-    position: relative;
-    margin: 0 auto;
-    max-width: 40rem;
-    overflow: hidden;
+  dialog {
+    margin: min(12dvh, 7rem) auto auto;
+    width: min(41rem, calc(100% - 2rem));
+    max-height: 84dvh;
+    padding: 0;
+    background: var(--c-surface-raised);
+    color: var(--c-ink);
     border: 1px solid var(--c-line);
-    border-radius: 1rem;
-    background: color-mix(in oklab, var(--c-surface-raised) 92%, transparent);
-    backdrop-filter: blur(20px) saturate(1.5);
-    box-shadow:
-      0 40px 90px -30px rgb(0 0 0 / 0.6),
-      0 0 0 1px color-mix(in oklab, var(--c-ember) 10%, transparent);
-    animation: palette-in 0.42s var(--ease-out-expo) both;
+    border-top: 3px solid var(--c-ember);
+    box-shadow: 0 1.5rem 6rem #100c0644;
+    overscroll-behavior: contain;
   }
-
-  @keyframes fade-in {
-    from { opacity: 0; }
-    to { opacity: 1; }
+  dialog::backdrop { background: #080805aa; }
+  .query, .result, .status { display: flex; align-items: center; gap: 1rem; }
+  .query {
+    color: var(--c-ember);
+    padding: .72rem 1rem .72rem 1.5rem;
+    border-bottom: 1px solid var(--c-line);
   }
-
-  @keyframes palette-in {
-    from { opacity: 0; transform: translateY(-1.25rem) scale(0.97); }
-    to { opacity: 1; transform: none; }
+  input {
+    flex: 1;
+    min-width: 0;
+    color: var(--c-ink);
+    font: 450 1.24rem/1.4 var(--font-display);
+    outline: none;
+    caret-color: var(--c-ember);
   }
-
-  .palette__item {
-    display: flex;
-    align-items: center;
-    gap: 0.875rem;
-    padding: 0.6rem 1.25rem;
-    transition: background-color 0.15s ease;
-  }
-
-  .palette__item[aria-selected="true"] {
-    background: color-mix(in oklab, var(--c-ember) 12%, transparent);
-    box-shadow: inset 2px 0 0 var(--c-ember);
-  }
-
-  .palette__glyph {
+  input::placeholder { color: var(--c-ink-faint); }
+  .query:focus-within { border-bottom-color: var(--c-ember); }
+  button {
     display: grid;
     place-items: center;
-    width: 1.75rem;
-    height: 1.75rem;
-    flex-shrink: 0;
-    border-radius: 999px;
-    border: 1px solid var(--c-line);
+    width: 2.75rem;
+    height: 2.75rem;
+    color: var(--c-ink-soft);
+  }
+  button:hover, .status a { color: var(--c-ember); }
+  .result-list {
+    max-height: min(27rem, 54dvh);
+    overflow-y: auto;
+    overscroll-behavior: contain;
+  }
+  .result { padding: .8rem 1.5rem; }
+  .result + .result { border-top: 1px solid var(--c-line); }
+  .result[aria-selected="true"] {
+    background: color-mix(in srgb, var(--c-ember) 10%, transparent);
+    box-shadow: inset 3px 0 0 var(--c-ember);
+  }
+  .result:is(:hover, :focus-visible) strong { color: var(--c-ember); }
+  .kind {
+    flex: 0 0 3.4rem;
     color: var(--c-ember);
-    font-size: 0.8rem;
+    font: .67rem var(--font-mono);
+    letter-spacing: .09em;
+    text-transform: uppercase;
   }
-
-  .palette__item.is-hidden {
-    display: none;
+  .info { flex: 1; min-width: 0; }
+  strong { display: block; font-size: .92rem; font-weight: 550; overflow-wrap: anywhere; }
+  small { display: block; margin-top: .15rem; color: var(--c-ink-soft); font-size: .76rem; }
+  .arrow { color: var(--c-ember); font: 1.35rem var(--font-display); }
+  .status {
+    padding: .8rem 1.5rem;
+    color: var(--c-ink-soft);
+    font-size: .78rem;
+    border-top: 1px solid var(--c-line);
   }
-
-  @media (prefers-reduced-motion: reduce) {
-    .palette__panel,
-    .palette__scrim {
-      animation: none;
-    }
+  .status a { flex-shrink: 0; }
+  .keys { margin-left: auto; font-size: .72rem; }
+  kbd { font: .7rem var(--font-mono); color: var(--c-ink); }
+  @media (hover: none), (width < 38rem) {
+    .keys { display: none; }
   }
+  @media (width < 38rem) {
+    dialog { margin-top: 1rem; width: calc(100% - 1.25rem); max-height: calc(100dvh - 2rem); }
+    .query, .result, .status { padding: .65rem .85rem; gap: .65rem; }
+    .query { padding-right: .3rem; }
+    input { font-size: 1rem; }
+    .result { display: grid; grid-template-columns: 1fr auto; gap: .15rem .5rem; }
+    .arrow { grid-column: 2; grid-row: 1 / 3; }
+    .kind { font-size: .6rem; }
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    dialog[open] { animation: typeset .21s var(--ease-out-expo); }
+  }
+  @keyframes typeset { from { transform: translateY(-.7rem); } to { transform: none; } }
 </style>
 
 <script>
-  const setupPalette = () => {
-    const palette = document.getElementById("palette");
-    const input = document.getElementById("palette-input") as HTMLInputElement | null;
-    const list = document.getElementById("palette-list");
-    const empty = document.getElementById("palette-empty");
-    if (!palette || !input || !list) return;
+  import { foldSearch } from "../lib/archive-search";
+  import type { SearchEntry } from "../pages/arama.json";
 
-    const items = () =>
-      [...list.querySelectorAll<HTMLAnchorElement>(".palette__item:not(.is-hidden)")];
+  function bindPalette() {
+    const dialog = document.querySelector<HTMLDialogElement>("#palette")!;
+    const input = dialog.querySelector<HTMLInputElement>("input")!;
+    const list = dialog.querySelector<HTMLElement>("#palette-list")!;
+    const status = dialog.querySelector<HTMLElement>("#palette-status")!;
+    const archive = dialog.querySelector<HTMLAnchorElement>(".status a")!;
+    const template = dialog.querySelector<HTMLTemplateElement>("template")!;
+    const toggleTheme = () => document.getElementById("theme-toggle")?.click();
+    let active: HTMLAnchorElement | null = null;
+    let entries: { item: SearchEntry; title: string; terms: string }[] | undefined;
+    let pending: AbortController | undefined;
 
-    const select = (next: HTMLAnchorElement | undefined) => {
-      if (!next) return;
-      for (const item of items()) item.setAttribute("aria-selected", String(item === next));
-      next.scrollIntoView({ block: "nearest" });
-    };
-
-    const isOpen = () => palette.classList.contains("is-open");
-
-    const open = () => {
-      palette.classList.add("is-open");
-      document.body.style.overflow = "hidden";
-      input.value = "";
-      filter();
-      input.focus();
-    };
-
-    const close = () => {
-      palette.classList.remove("is-open");
-      document.body.style.overflow = "";
-    };
-
-    const toggleTheme = () => {
-      document.getElementById("theme-toggle")?.click();
-    };
-
-    function filter() {
-      const query = input!.value.trim().toLocaleLowerCase("tr");
-      let visible = 0;
-
-      for (const item of list!.querySelectorAll<HTMLAnchorElement>(".palette__item")) {
-        const match = !query || (item.dataset.terms ?? "").includes(query);
-        item.classList.toggle("is-hidden", !match);
-        item.setAttribute("aria-selected", "false");
-        if (match) visible++;
+    function select(next: HTMLAnchorElement | null) {
+      active?.setAttribute("aria-selected", "false");
+      active = next;
+      if (!next) {
+        input.removeAttribute("aria-activedescendant");
+        return;
       }
-
-      empty?.classList.toggle("hidden", visible > 0);
-      select(items()[0]);
+      next.setAttribute("aria-selected", "true");
+      input.setAttribute("aria-activedescendant", next.id);
+      next.scrollIntoView({ block: "nearest", behavior: "instant" });
     }
 
-    input.addEventListener("input", filter);
+    function render() {
+      if (!entries) return;
+      const query = foldSearch(input.value);
+      // Tam başlık, başlık başlangıcı, başlık içi, diğer eşleşmeler.
+      const matches = entries.filter(({ terms }) => terms.includes(query));
+      if (query) {
+        const score = (title: string) =>
+          title === query ? 0 : title.startsWith(query) ? 1 : title.includes(query) ? 2 : 3;
+        matches.sort((a, b) => score(a.title) - score(b.title));
+      }
+      const results = document.createDocumentFragment();
+      matches.forEach(({ item }, index) => {
+        const link = template.content.firstElementChild!.cloneNode(true) as HTMLAnchorElement;
+        link.id = `palette-option-${index}`;
+        link.href = item.href;
+        link.querySelector(".kind")!.textContent = item.kind;
+        link.querySelector("strong")!.textContent = item.title;
+        link.querySelector("small")!.textContent = item.detail;
+        if (item.external) {
+          link.target = "_blank";
+          link.rel = "noreferrer";
+          link.querySelector(".arrow")!.textContent = "↗";
+        }
+        results.append(link);
+      });
+      list.replaceChildren(results);
+      list.scrollTop = 0;
+      select(list.querySelector("a"));
+      status.textContent = matches.length ? `${matches.length} sonuç` : "Eşleşme yok. Başka bir kelime dene.";
+    }
 
-    // Tetik düğmesi gezinme çubuğunda ve sayfa geçişlerinde yeniden
-    // basılıyor; olayı belgeye bağlıyoruz.
-    document.addEventListener("click", (event) => {
-      if ((event.target as HTMLElement).closest("[data-palette-open]")) open();
+    async function openPalette() {
+      if (dialog.open) return;
+      pending?.abort();
+      input.value = "";
+      archive.hidden = true;
+      dialog.showModal();
+      if (entries) return render();
+      status.textContent = "Dizin yükleniyor…";
+      const request = new AbortController();
+      pending = request;
+      try {
+        const response = await fetch("/arama.json", { signal: request.signal });
+        if (!response.ok) throw new Error();
+        const data: SearchEntry[] = await response.json();
+        if (request.signal.aborted || !dialog.open) return;
+        entries = data.map((item) => ({
+          item,
+          title: foldSearch(item.title),
+          terms: foldSearch([item.title, item.kind, item.detail, item.terms].join(" ")),
+        }));
+        render();
+      } catch {
+        if (request.signal.aborted || !dialog.open) return;
+        status.textContent = "Dizin yüklenemedi. Aramayı tekrar açmayı dene.";
+        archive.hidden = false;
+      } finally {
+        if (pending === request) pending = undefined;
+      }
+    }
+
+    dialog.addEventListener("close", () => {
+      if (!dialog.open) pending?.abort();
     });
-    palette.querySelector("[data-close]")?.addEventListener("click", close);
-
-    palette.addEventListener("click", (event) => {
-      const link = (event.target as HTMLElement).closest<HTMLAnchorElement>(".palette__item");
+    document.addEventListener("astro:before-swap", () => {
+      pending?.abort();
+      dialog.close();
+    });
+    document.addEventListener("click", (event) => {
+      if (event.target instanceof Element && event.target.closest("[data-palette-open]")) openPalette();
+    });
+    dialog.addEventListener("click", (event) => {
+      if (!(event.target instanceof Element)) return;
+      if (event.target === dialog || event.target.closest("[data-close]")) dialog.close();
+      const link = event.target.closest("a");
       if (!link) return;
+      dialog.close();
       if (link.getAttribute("href") === "#theme") {
         event.preventDefault();
         toggleTheme();
-        close();
-        return;
       }
-      close();
     });
-
+    input.addEventListener("input", render);
+    input.addEventListener("keydown", (event) => {
+      if (event.isComposing || !active) return;
+      if (event.key === "ArrowDown" || event.key === "ArrowUp") {
+        event.preventDefault();
+        const next = event.key === "ArrowDown"
+          ? (active.nextElementSibling ?? list.firstElementChild)
+          : (active.previousElementSibling ?? list.lastElementChild);
+        select(next as HTMLAnchorElement);
+      } else if (event.key === "Enter") {
+        event.preventDefault();
+        active.click();
+      }
+    });
     document.addEventListener("keydown", (event) => {
-      const typing =
-        event.target instanceof HTMLElement &&
-        (event.target.tagName === "INPUT" || event.target.tagName === "TEXTAREA");
-
-      if ((event.key === "k" || event.key === "K") && (event.metaKey || event.ctrlKey)) {
-        event.preventDefault();
-        isOpen() ? close() : open();
-        return;
-      }
-
-      if (!isOpen()) {
-        if (event.key === "/" && !typing) {
+      if (event.isComposing || event.altKey || event.repeat || event.defaultPrevented) return;
+      if (event.metaKey || event.ctrlKey) {
+        if (event.key.toLowerCase() === "k") {
           event.preventDefault();
-          open();
-        }
-        if ((event.key === "t" || event.key === "T") && !typing && !event.metaKey && !event.ctrlKey) {
-          toggleTheme();
+          if (dialog.open) dialog.close();
+          else openPalette();
         }
         return;
       }
-
-      const current = items().find((item) => item.getAttribute("aria-selected") === "true");
-      const list_ = items();
-      const index = current ? list_.indexOf(current) : -1;
-
-      if (event.key === "Escape") {
+      if (dialog.open || (event.target instanceof HTMLElement &&
+          (event.target.isContentEditable || event.target.closest("input, textarea, select")))) return;
+      if (event.key === "/") {
         event.preventDefault();
-        close();
-      } else if (event.key === "ArrowDown") {
-        event.preventDefault();
-        select(list_[(index + 1) % list_.length]);
-      } else if (event.key === "ArrowUp") {
-        event.preventDefault();
-        select(list_[(index - 1 + list_.length) % list_.length]);
-      } else if (event.key === "Enter" && current) {
-        event.preventDefault();
-        current.click();
-      }
+        openPalette();
+      } else if (event.key.toLowerCase() === "t") toggleTheme();
     });
-  };
+  }
 
-  setupPalette();
+  bindPalette();
 </script>

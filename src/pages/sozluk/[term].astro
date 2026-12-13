@@ -2,6 +2,8 @@
 import { render } from "astro:content";
 import Base from "../../layouts/Base.astro";
 import { getGlossary, relatedTerms } from "../../lib/glossary";
+import { foldSearch } from "../../lib/archive-search";
+import "../../styles/archive.css";
 
 export async function getStaticPaths() {
   const terms = await getGlossary();
@@ -10,88 +12,121 @@ export async function getStaticPaths() {
 
 const { entry } = Astro.props;
 const { Content } = await render(entry);
-
 const all = await getGlossary();
 const related = relatedTerms(entry, all);
-
-// Terimin baş harfi, sayfanın arkasındaki büyük işaret
+const i = all.findIndex(term => term.id === entry.id);
 const initial = entry.data.term.trim().charAt(0).toLocaleUpperCase("tr");
+const fragment = foldSearch(entry.data.category).replaceAll(" ", "-");
 ---
 
 <Base title={entry.data.term} description={entry.data.summary}>
-  <article class="px-5 pt-36 sm:px-8 sm:pt-44">
-    <div class="mx-auto max-w-[42rem]">
-      <header class="relative">
-        <span class="initial" aria-hidden="true">{initial}</span>
-
-        <nav class="label relative flex flex-wrap items-center gap-2" aria-label="Konum">
-          <a href="/sozluk/" class="transition-colors hover:text-ember">Sözlük</a>
+  <article class="atlas definition">
+    <header>
+      <div class="glyph" aria-hidden="true">
+        <span class="atlas-i">{initial}</span>
+      </div>
+      <div>
+        <nav class="atlas-mono" aria-label="Konum">
+          <a href="/sozluk/">Sözlük</a>
           <span aria-hidden="true">/</span>
-          <span class="text-ink-soft">{entry.data.category}</span>
+          <a href={`/sozluk/#${fragment}`}>{entry.data.category}</a>
         </nav>
-
-        <h1 class="text-display relative mt-5 text-[clamp(2.25rem,6vw,3.75rem)]">
-          <span class="line-mask"><span style="--line-delay:120ms">{entry.data.term}</span></span>
-        </h1>
-
-        <p class="rise relative mt-5 text-xl leading-relaxed text-ink-soft" style="--rise-delay:340ms">
-          {entry.data.summary}
-        </p>
-      </header>
-
-      <div class="prose mt-12">
+        <h1>{entry.data.term}</h1>
+        <p class="atlas-lead">{entry.data.summary}</p>
+      </div>
+    </header>
+    <div class="spread">
+      <div class="prose">
         <Content />
       </div>
-
-      {
-        related.length > 0 && (
-          <section class="mt-16 border-t border-line/60 pt-8">
-            <p class="label">İlgili terimler</p>
-            <ul class="mt-5 grid gap-3 sm:grid-cols-2">
-              {related.map((item) => (
-                <li>
-                  <a
-                    href={`/sozluk/${item.id}/`}
-                    class="group block rounded-xl border border-line/70 p-4 transition-colors duration-500 hover:border-ember/60 hover:bg-surface-raised/50"
-                  >
-                    <span class="text-display block text-lg transition-colors group-hover:text-ember">
-                      {item.data.term}
-                    </span>
-                    <span class="mt-1 block text-sm leading-relaxed text-ink-soft">
-                      {item.data.summary}
-                    </span>
-                  </a>
-                </li>
-              ))}
-            </ul>
-          </section>
-        )
-      }
-
-      <div class="mt-14 pb-24">
-        <a href="/sozluk/" class="link-underline label inline-block text-ember">
-          ← Bütün terimler
-        </a>
-      </div>
+      <nav class="related atlas-nav" aria-label="İlgili terimler">
+        {related.length > 0 && (
+          <>
+            <h2 class="atlas-mono">İlgili terimler</h2>
+            {related.map(({ id, data }) => (
+              <a href={`/sozluk/${id}/`}>
+                {data.term}
+                <span>{data.summary}</span>
+              </a>
+            ))}
+          </>
+        )}
+        <a href="/sozluk/" class="atlas-back">← Bütün terimler</a>
+      </nav>
     </div>
+    <nav class="alphabet" aria-label="Alfabetik gezinme">
+      {all[i - 1] && (
+        <a href={`/sozluk/${all[i - 1].id}/`}>
+          <span class="atlas-mono">← Önceki terim</span>
+          {all[i - 1].data.term}
+        </a>
+      )}
+      {all[i + 1] && (
+        <a class="next" href={`/sozluk/${all[i + 1].id}/`}>
+          <span class="atlas-mono">Sonraki terim →</span>
+          {all[i + 1].data.term}
+        </a>
+      )}
+    </nav>
   </article>
 </Base>
 
 <style>
-  /* Terimin baş harfi, başlığın arkasında soluk bir işaret */
-  .initial {
-    position: absolute;
-    right: -0.1em;
-    top: -0.42em;
-    z-index: -1;
-    font-family: var(--font-display);
-    font-variation-settings: "WONK" 1;
-    font-optical-sizing: auto;
-    font-size: clamp(9rem, 22vw, 15rem);
-    line-height: 1;
+  .definition { max-width: 72rem; }
+  .definition .prose :global(blockquote) { margin-inline-end: 0; }
+  header, .spread {
+    display: grid;
+    grid-template-columns: minmax(13rem, 25%) minmax(0, 1fr);
+    gap: var(--atlas-gap);
+  }
+  header {
+    align-items: center;
+    padding-block: clamp(1.5rem, 4vw, 4rem);
+    border-bottom: 3px double;
+  }
+  header nav { color: var(--c-ink-soft); display: flex; flex-wrap: wrap; gap: .3rem .8rem; }
+  header a:hover, .alphabet a:hover { color: var(--c-ember); }
+  h1 {
+    font: 475 clamp(2.65rem, 6vw, 6rem)/1.06 var(--font-display);
+    letter-spacing: -.045em;
+    margin-top: 1.25rem;
+  }
+  .glyph {
+    display: grid;
+    place-items: center;
     color: var(--c-ember);
-    opacity: 0.09;
-    pointer-events: none;
-    user-select: none;
+    justify-self: center;
+    width: min(100%, 14rem);
+    aspect-ratio: 1;
+    border: 1px solid;
+    border-radius: 50%;
+    outline: 1px dashed;
+    outline-offset: .4rem;
+    position: relative;
+  }
+  .glyph::before, .glyph::after {
+    content: ""; position: absolute; inset: 22% -3%;
+    border-block: 1px solid; opacity: .38;
+  }
+  .glyph::after { transform: rotate(90deg); }
+  .glyph span { font-size: clamp(8rem, 13vw, 11rem); line-height: .9; padding-bottom: .1em; }
+  .spread { margin-block: clamp(2rem, 5vw, 5rem); }
+  .related { grid-area: 1/1; }
+  .related a { display: block; }
+  .related a span { margin-top: .45rem; display: block; color: var(--c-ink-soft); font: 420 .88rem/1.6 var(--font-sans); }
+  .alphabet {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 2rem;
+    border-top: 1px solid;
+  }
+  .alphabet a { padding-top: 1.5rem; font: 480 clamp(1.2rem, 2.2vw, 1.75rem)/1.2 var(--font-display); }
+  .alphabet span { display: block; color: var(--c-ember); margin-bottom: .6rem; }
+  .next { grid-column: 2; text-align: right; }
+  @media (max-width: 52rem) {
+    header, .spread { display: block; }
+    .glyph { display: none; }
+    .related { margin-top: 2.5rem; }
+    .alphabet { gap: 1rem; }
   }
 </style>

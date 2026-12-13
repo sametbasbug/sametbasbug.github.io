@@ -3,341 +3,229 @@ import { site, type NavItem } from "../site";
 import ThemeToggle from "./ThemeToggle.astro";
 
 const path = Astro.url.pathname;
-const isActive = (href: string) => path === href || path.startsWith(`${href}/`);
+const current = (href: string) => {
+  if (path === href) return "page";
+  const parent = href === "/yazilar/" ? "/yazi/" : href === "/yazarlar/" ? "/yazar/" : href;
+  if (parent !== "/" && path.startsWith(parent)) return "location";
+};
+const mobile: NavItem[] = [{ href: "/", label: "Ana sayfa" }, ...site.nav];
 ---
 
-<header id="site-nav" class="fixed inset-x-0 top-0 z-50" transition:name="nav" transition:animate="none">
-  <div class="nav-shell mx-auto flex max-w-[88rem] items-center gap-4 px-5 py-4 sm:px-8">
-    <a href="/" class="group flex shrink-0 items-baseline gap-2.5" aria-label="Ana sayfa">
-      <span class="text-display text-lg leading-none tracking-tight sm:text-xl">Samet&nbsp;Başbuğ</span>
-      {/* Marka adı her ekranda görünür: mobilde gizliyken site adsız kalıyordu. */}
-      <span class="label text-[0.55rem] transition-colors group-hover:text-ember sm:text-[0.6rem]">
-        {site.tagline}
-      </span>
+<header id="site-nav">
+  <div class="binding">
+    <a class="masthead" href="/" aria-label={`${site.title}, ana sayfa`} aria-current={current("/")}>
+      <svg viewBox="6 6 52 52" fill="none" aria-hidden="true">
+        <circle cx="32" cy="14" r="4" fill="var(--c-ember)" />
+        <path d="M32 45V28C25 22 18 20 11 21v19c8-1 14 1 21 6 7-5 13-7 21-6V21c-7-1-14 1-21 7M12 46c7-1 14 1 20 5 6-4 13-6 20-5"
+          stroke="currentColor" stroke-width="2.7" stroke-linejoin="round" stroke-linecap="round" />
+      </svg>
+      {site.title}
     </a>
-
-    {/* Altı sekme + arama düğmesi 1024'ün altında sığmıyordu (820'de arama
-        ekranın dışına taşıyordu); o aralıkta hamburger menü devrede. */}
-    <nav class="ml-auto hidden items-center gap-1 lg:flex" aria-label="Ana menü">
-      {
-        site.nav.map((item) => (
-          <a
-            href={item.href}
-            target={item.external ? "_blank" : undefined}
-            rel={item.external ? "noreferrer" : undefined}
-            class:list={[
-              // Altıncı sekmeden sonra menü daralıyor; etiketler bölünmesin.
-              "nav-link relative whitespace-nowrap px-3 py-1.5 text-sm transition-colors duration-300",
-              !item.external && isActive(item.href) ? "text-ink" : "text-ink-soft hover:text-ink",
-            ]}
-            aria-current={!item.external && isActive(item.href) ? "page" : undefined}
-          >
-            {item.label}
-            {/* Dış bağlantı olduğu tıklamadan önce belli olsun. */}
-            {item.external && (
-              <span class="ml-1 text-[0.7em] align-super text-ink-faint" aria-hidden="true">
-                ↗
-              </span>
-            )}
-            {!item.external && isActive(item.href) && <span class="nav-dot" />}
-          </a>
-        ))
-      }
+    <nav class="desktop" aria-label="Ana menü">
+      {site.nav.map((item) => (
+        <a href={item.href} target={item.external ? "_blank" : undefined}
+          rel={item.external ? "noreferrer" : undefined} aria-current={current(item.href)}>
+          {item.label}{item.external && <span aria-hidden="true">↗</span>}
+        </a>
+      ))}
     </nav>
-
-    <div class="ml-auto flex items-center gap-2 lg:ml-2">
-      <button
-        id="palette-open"
-        data-palette-open
-        type="button"
-        class="group hidden items-center gap-2.5 rounded-full border border-line/70 py-1.5 pl-3.5 pr-2 text-sm text-ink-faint transition-colors duration-300 hover:border-ember hover:text-ink lg:flex"
-        aria-label="Arama ve komutları aç"
-      >
-        <svg viewBox="0 0 24 24" class="h-4 w-4" fill="none" stroke="currentColor" stroke-width="1.6">
-          <circle cx="11" cy="11" r="6.5"></circle>
-          <path stroke-linecap="round" d="m16 16 4.5 4.5"></path>
+    <div class="tools">
+      <button type="button" id="palette-open" data-palette-open aria-label="Defterde ara" aria-haspopup="dialog"
+        aria-controls="palette" aria-keyshortcuts="Control+k Meta+k /" title="Ara (Ctrl + K veya ⌘ K)">
+        <svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"
+          stroke-linecap="round" aria-hidden="true">
+          <circle cx="10" cy="10" r="7.25" />
+          <path d="m15.3 15.3 6 6" />
         </svg>
-        Ara
-        <kbd
-          class="rounded-full border border-line/70 px-2 py-0.5 font-mono text-[0.65rem] leading-none transition-colors group-hover:border-ember/50"
-          >⌘K</kbd
-        >
+        <span>Ara</span>
+        <kbd aria-hidden="true">/</kbd>
       </button>
-
+      <noscript><style is:global>#palette-open { display:none; }</style></noscript>
       <ThemeToggle />
-      <button
-        id="menu-open"
-        type="button"
-        class="grid h-9 w-9 place-items-center rounded-full border border-line/70 text-ink-soft transition-colors hover:border-ember hover:text-ember lg:hidden"
-        aria-label="Menüyü aç"
-        aria-expanded="false"
-        aria-controls="mobile-menu"
-      >
-        <svg viewBox="0 0 24 24" class="h-[18px] w-[18px]" fill="none" stroke="currentColor" stroke-width="1.5">
-          <path stroke-linecap="round" d="M4 8h16M4 16h16"></path>
-        </svg>
-      </button>
+      <details id="mobile-menu">
+        <summary id="menu-open" aria-label="Ana menü">
+          <svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor"
+            stroke-width="1.7" stroke-linecap="round" aria-hidden="true">
+            <path d="M3 8h18M3 16h18" />
+            <path d="M5 5l14 14M19 5 5 19" />
+          </svg>
+        </summary>
+        <nav class="contents-page" aria-label="Mobil menü">
+          {mobile.map((item, index) => (
+            <a href={item.href} target={item.external ? "_blank" : undefined}
+              rel={item.external ? "noreferrer" : undefined} aria-current={current(item.href)}>
+              <span aria-hidden="true">{String(index + 1).padStart(2, "0")}</span>
+              {item.label}
+              <span aria-hidden="true">{item.external ? "↗" : "→"}</span>
+            </a>
+          ))}
+        </nav>
+      </details>
     </div>
   </div>
 </header>
 
-<!-- Mobil menü -->
-<div id="mobile-menu" role="dialog" aria-modal="true" aria-label="Menü" class="fixed inset-0 z-[60]">
-  <div class="absolute inset-0 bg-surface/95 backdrop-blur-xl"></div>
-  {/* Menü de sitenin gökyüzünü taşısın: gündüz ve gece köşeden karşılıklı. */}
-  <div class="menu-glow" aria-hidden="true"></div>
-
-  {/* Küçük telefonlarda liste ekrandan taşabilir; menü kendi içinde kayar. */}
-  <div class="relative flex h-full flex-col overflow-y-auto px-6 py-4">
-    <div class="flex items-center justify-between gap-4">
-      <a href="/" class="group flex shrink-0 items-baseline gap-2.5" aria-label="Ana sayfa">
-        <span class="text-display text-lg leading-none tracking-tight">Samet&nbsp;Başbuğ</span>
-        <span class="label text-[0.55rem] transition-colors group-hover:text-ember">{site.tagline}</span>
-      </a>
-      <button
-        id="menu-close"
-        type="button"
-        class="grid h-9 w-9 shrink-0 place-items-center rounded-full border border-line/70 text-ink-soft transition-colors hover:border-ember hover:text-ember"
-        aria-label="Menüyü kapat"
-      >
-        <svg viewBox="0 0 24 24" class="h-[18px] w-[18px]" fill="none" stroke="currentColor" stroke-width="1.5">
-          <path stroke-linecap="round" d="M6 6l12 12M18 6L6 18"></path>
-        </svg>
-      </button>
-    </div>
-
-    {/* Arama düğmesi menü çubuğunda yalnızca lg'den itibaren duruyor ve
-        ⌘K dokunmatik cihazda yok — palete tek giriş bu. */}
-    <button
-      data-palette-open
-      type="button"
-      class="menu-rise mt-7 flex w-full items-center gap-3 rounded-full border border-line/70 bg-surface-raised/40 px-5 py-3.5 text-left text-sm text-ink-faint transition-colors hover:border-ember hover:text-ink"
-      style="--rise-delay:40ms"
-    >
-      <svg viewBox="0 0 24 24" class="h-4 w-4 shrink-0" fill="none" stroke="currentColor" stroke-width="1.6">
-        <circle cx="11" cy="11" r="6.5"></circle>
-        <path stroke-linecap="round" d="m16 16 4.5 4.5"></path>
-      </svg>
-      Yazılarda, sözlükte ve sayfalarda ara
-    </button>
-
-    <nav class="mt-7 flex flex-col" aria-label="Mobil menü">
-      {
-        ([{ href: "/", label: "Ana Sayfa" }, ...site.nav] as NavItem[]).map((item, i) => {
-          const active = !item.external && isActive(item.href);
-          return (
-            <a
-              href={item.href}
-              target={item.external ? "_blank" : undefined}
-              rel={item.external ? "noreferrer" : undefined}
-              aria-current={active ? "page" : undefined}
-              class:list={[
-                "menu-item menu-rise group grid grid-cols-[1.9rem_1fr_1.25rem] items-center gap-3 border-b border-line/50 py-3.5",
-                active ? "text-ember" : "text-ink",
-              ]}
-              style={`--rise-delay:${90 + i * 45}ms`}
-            >
-              <span
-                class:list={[
-                  "font-mono text-[0.7rem] tabular-nums transition-colors",
-                  active ? "text-ember" : "text-ink-faint group-hover:text-ember",
-                ]}
-                aria-hidden="true"
-              >
-                {String(i + 1).padStart(2, "0")}
-              </span>
-
-              <span class="text-display text-3xl leading-none transition-colors group-hover:text-ember">
-                {item.label}
-              </span>
-
-              <span
-                class:list={[
-                  "menu-item__arrow justify-self-end text-sm transition-transform group-hover:text-ember",
-                  active ? "text-ember" : "text-ink-faint",
-                ]}
-                aria-hidden="true"
-              >
-                {item.external ? "↗" : active ? "•" : "→"}
-              </span>
-            </a>
-          );
-        })
-      }
-    </nav>
-
-    <div class="menu-rise mt-auto pt-6" style="--rise-delay:440ms">
-      <div class="flex flex-wrap items-center gap-2.5">
-        {/* Menü açıkken çubuktaki anahtar erişilemiyor; buradan onu tetikliyoruz. */}
-        <button
-          id="menu-theme"
-          type="button"
-          class="flex items-center gap-2 rounded-full border border-line/70 px-4 py-2 text-xs text-ink-soft transition-colors hover:border-ember hover:text-ember"
-        >
-          <svg viewBox="0 0 24 24" class="h-4 w-4" fill="none" stroke="currentColor" stroke-width="1.5">
-            <circle cx="12" cy="12" r="4.2"></circle>
-            <path
-              stroke-linecap="round"
-              d="M12 2.6v2.2M12 19.2v2.2M21.4 12h-2.2M4.8 12H2.6M18.6 5.4l-1.6 1.6M7 17l-1.6 1.6M18.6 18.6L17 17M7 7L5.4 5.4"
-            ></path>
-          </svg>
-          Temayı değiştir
-        </button>
-
-        <a
-          href="/rss.xml"
-          class="flex items-center gap-2 rounded-full border border-line/70 px-4 py-2 text-xs text-ink-soft transition-colors hover:border-ember hover:text-ember"
-        >
-          <svg viewBox="0 0 24 24" class="h-4 w-4" fill="none" stroke="currentColor" stroke-width="1.6">
-            <path stroke-linecap="round" d="M5 18.5h.01M5 12a7 7 0 0 1 7 7M5 5.5a13 13 0 0 1 13 13"></path>
-          </svg>
-          RSS
-        </a>
-      </div>
-
-      <p class="mt-5 max-w-xs text-sm leading-relaxed text-ink-faint">{site.description}</p>
-    </div>
-  </div>
-</div>
-
 <style>
-  .nav-shell {
-    transition:
-      backdrop-filter 0.4s ease,
-      background-color 0.4s ease,
-      border-color 0.4s ease,
-      padding 0.4s var(--ease-out-expo);
-    border-bottom: 1px solid transparent;
+  header {
+    position: fixed;
+    inset: 0 0 auto;
+    background: var(--c-surface);
+    z-index: 50;
+    height: var(--nav-height);
   }
-
-  :global(html[data-scrolled]) .nav-shell {
-    background: color-mix(in oklab, var(--c-surface) 72%, transparent);
-    backdrop-filter: blur(14px) saturate(1.4);
-    border-bottom-color: color-mix(in oklab, var(--c-line) 70%, transparent);
-    padding-block: 0.6rem;
+  .binding, .tools, .desktop, .masthead, #palette-open {
+    display: flex;
+    align-items: center;
   }
-
-  /* Dar ekranda gövde metni kenardan kenara akıyor ve %72'lik cam çubuğun
-     altından okunuyordu — logo ile altındaki satır iç içe geçiyordu.
-     Masaüstünde metin sütunu dar kaldığı için orada sorun yok, o yüzden
-     opaklığı yalnızca menü çubuğunun daraldığı yerde artırıyoruz. */
-  @media (max-width: 63.99rem) {
-    :global(html[data-scrolled]) .nav-shell {
-      background: color-mix(in oklab, var(--c-surface) 94%, transparent);
-    }
+  .binding {
+    width: var(--page-width);
+    margin-inline: auto;
+    height: 100%;
+    justify-content: space-between;
+    gap: 1rem;
+    position: relative;
   }
-
-  .nav-dot {
+  .binding::after {
+    content: "";
     position: absolute;
-    left: 50%;
-    bottom: 0.1rem;
-    width: 3px;
-    height: 3px;
-    border-radius: 999px;
-    background: var(--c-ember);
-    transform: translateX(-50%);
-  }
-
-  /* Menünün görünürlüğünü id seçicisiyle yönetiyoruz; utility sınıflarıyla
-     çakışıp sırasına bağlı kalmasın. */
-  #mobile-menu {
-    display: none;
-  }
-
-  #mobile-menu.is-open {
-    display: block;
-  }
-
-  /* Masaüstü menünün devreye girdiği eşikle aynı (lg). */
-  @media (min-width: 64rem) {
-    #mobile-menu,
-    #mobile-menu.is-open {
-      display: none;
-    }
-  }
-
-  /* Menü açılırken satırlar sırayla yükseliyor; arama ve alt şerit de
-     aynı ritme katılsın diye ortak sınıf. */
-  #mobile-menu.is-open .menu-rise {
-    animation: rise 0.7s var(--ease-out-expo) both;
-    animation-delay: var(--rise-delay);
-  }
-
-  .menu-item:hover .menu-item__arrow,
-  .menu-item:focus-visible .menu-item__arrow {
-    transform: translateX(3px);
-  }
-
-  /* Hero'daki ışıma menüye de taşınıyor: köşelerden ember ve veil. */
-  .menu-glow {
-    position: absolute;
-    inset: 0;
+    inset: auto 0 0;
+    height: 4px;
+    border-block: 1px solid var(--c-line);
+    border-top-color: var(--c-ink-soft);
     pointer-events: none;
-    background:
-      radial-gradient(
-        58% 42% at 12% 6%,
-        color-mix(in oklab, var(--c-ember) 20%, transparent),
-        transparent 70%
-      ),
-      radial-gradient(
-        55% 40% at 94% 82%,
-        color-mix(in oklab, var(--c-veil) 24%, transparent),
-        transparent 72%
-      );
   }
-
-  @media (prefers-reduced-motion: reduce) {
-    #mobile-menu.is-open .menu-rise {
-      animation: none;
-    }
-
-    .menu-item__arrow {
-      transition: none;
-    }
+  .masthead {
+    flex: none;
+    gap: .55rem;
+    font: 570 clamp(1.18rem, 1.7vw, 1.6rem)/1 var(--font-display);
+    letter-spacing: -.052em;
   }
+  .masthead svg { width: 1.6em; margin-left: -.1em; }
+  .masthead:is(:hover, :focus-visible) circle { transform: translateY(-3px); }
+  .desktop {
+    gap: clamp(1rem, 2.1vw, 2.3rem);
+    font-size: .88rem;
+    font-weight: 500;
+    letter-spacing: -.015em;
+    color: var(--c-ink-soft);
+  }
+  .desktop a {
+    position: relative;
+    line-height: 2.75rem;
+    white-space: nowrap;
+  }
+  .desktop a::after {
+    content: "";
+    position: absolute;
+    inset: auto 0 .34rem;
+    background: var(--c-ember);
+    height: 2px;
+    transform: scaleX(0);
+    transform-origin: left;
+  }
+  .desktop a:is([aria-current], :hover, :focus-visible)::after { transform: scaleX(1); }
+  .desktop a:is([aria-current], :hover, :focus-visible) { color: var(--c-ink); }
+  .desktop span { margin-left: .22em; color: var(--c-ember); }
+  .tools { flex: none; margin-right: -.6rem; }
+  #palette-open {
+    gap: .5rem;
+    height: 2.75rem;
+    min-width: 2.75rem;
+    justify-content: center;
+    font-size: .875rem;
+    padding-right: 1rem;
+    margin-right: .5rem;
+    position: relative;
+  }
+  #palette-open::after {
+    content: "";
+    position: absolute;
+    inset: .65rem 0;
+    border-right: 1px solid var(--c-line);
+  }
+  kbd {
+    display: grid;
+    place-items: center;
+    width: 1.2rem;
+    height: 1.35rem;
+    border: 1px solid var(--c-line);
+    border-radius: .2rem;
+    color: var(--c-ink-faint);
+    font: .7rem var(--font-mono);
+  }
+  #palette-open:hover, summary:hover { color: var(--c-ember); }
+  details { display: none; }
+  summary { display: grid; place-items: center; width: 2.75rem; height: 2.75rem; list-style: none; }
+  summary::-webkit-details-marker { display: none; }
+  details[open] path:first-child, details:not([open]) path:last-child { display: none; }
+  .contents-page {
+    position: fixed;
+    inset: var(--nav-height) 0 auto;
+    padding: .75rem var(--page-gutter) 1.5rem;
+    max-height: calc(100dvh - var(--nav-height));
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    background: var(--c-surface);
+    box-shadow: 0 1.5rem 2.5rem #100d072b;
+    border-bottom: 1px solid var(--c-line);
+  }
+  .contents-page a {
+    display: grid;
+    grid-template-columns: 1.6rem 1fr auto;
+    align-items: center;
+    gap: 1rem;
+    padding-block: .85rem;
+    font: 480 clamp(1.45rem, 4vw, 2rem)/1.15 var(--font-display);
+    letter-spacing: -.03em;
+  }
+  .contents-page a + a { border-top: 1px solid var(--c-line); }
+  .contents-page span:first-child {
+    font: .72rem var(--font-mono);
+    color: var(--c-ink-faint);
+  }
+  .contents-page span:last-child, .contents-page a:is([aria-current], :hover) { color: var(--c-ember); }
+  @media (width < 64rem) {
+    .desktop { display: none; }
+    details { display: block; }
+  }
+  @media (width < 40rem) {
+    #palette-open { padding: 0; margin: 0; }
+    #palette-open::after, #palette-open span, kbd { display: none; }
+    .binding { gap: 0; }
+    .masthead { gap: .3rem; }
+  }
+  @media (width < 22rem) {
+    .masthead { font-size: 1.05rem; }
+    .masthead svg { width: 1.4em; }
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    .desktop a::after, .masthead circle { transition: transform .4s var(--ease-out-expo); }
+    details[open] .contents-page { animation: unfold .32s var(--ease-out-expo); }
+  }
+  @keyframes unfold { from { clip-path: inset(0 0 95%); } to { clip-path: inset(0); } }
 </style>
 
 <script>
-  const setup = () => {
-    const openBtn = document.getElementById("menu-open");
-    const closeBtn = document.getElementById("menu-close");
-    const menu = document.getElementById("mobile-menu");
-    if (!openBtn || !closeBtn || !menu) return;
-
-    const setOpen = (open: boolean) => {
-      menu.classList.toggle("is-open", open);
-      openBtn.setAttribute("aria-expanded", String(open));
-      document.body.style.overflow = open ? "hidden" : "";
-    };
-
-    openBtn.addEventListener("click", () => setOpen(true));
-    closeBtn.addEventListener("click", () => setOpen(false));
-
-    // Tema anahtarı tek yerde duruyor; menüdeki düğme onu tetikliyor.
-    // Menü açık kalıyor: kullanıcı sonucu hemen burada görsün.
-    document.getElementById("menu-theme")?.addEventListener("click", () => {
-      document.getElementById("theme-toggle")?.click();
-    });
-
-    menu.addEventListener("click", (event) => {
-      // Arama düğmesi paleti açıyor; menü onun altında kalmasın.
-      if ((event.target as HTMLElement).closest("a, [data-palette-open]")) setOpen(false);
-    });
-    document.addEventListener("keydown", (event) => {
-      if (event.key === "Escape") setOpen(false);
-    });
-  };
-
-  const trackScroll = () => {
-    const onScroll = () => {
-      if (window.scrollY > 24) document.documentElement.setAttribute("data-scrolled", "");
-      else document.documentElement.removeAttribute("data-scrolled");
-    };
-    onScroll();
-    window.addEventListener("scroll", onScroll, { passive: true });
-  };
-
-  setup();
-  trackScroll();
-  document.addEventListener("astro:page-load", setup);
+  const menu = () => document.querySelector<HTMLDetailsElement>("#mobile-menu[open]");
+  function dismiss(event: Event) {
+    const panel = menu();
+    if (panel && event.target instanceof Element &&
+        (!panel.contains(event.target) || event.target.closest("a"))) panel.open = false;
+  }
+  document.addEventListener("click", dismiss);
+  document.addEventListener("focusin", (event) => {
+    const panel = menu();
+    if (panel && event.target instanceof Node && !panel.contains(event.target)) panel.open = false;
+  });
+  document.addEventListener("keydown", (event) => {
+    const panel = menu();
+    if (event.key === "Escape" && panel) {
+      panel.open = false;
+      panel.querySelector("summary")?.focus();
+    }
+  });
+  matchMedia("(min-width: 64rem)").addEventListener("change", () => {
+    const panel = menu();
+    if (panel) panel.open = false;
+  });
 </script>

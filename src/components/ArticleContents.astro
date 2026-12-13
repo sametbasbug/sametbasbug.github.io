@@ -1,0 +1,42 @@
+---
+import type { MarkdownHeading } from "astro";
+
+interface Props {
+  headings: MarkdownHeading[];
+}
+const { headings } = Astro.props;
+---
+
+<ol>
+  {headings.map((heading, i) => (
+    <li>
+      <a href={`#${heading.slug}`} data-section={heading.slug}>
+        <span aria-hidden="true">{String(i + 1).padStart(2, "0")}</span>
+        {heading.text.replace(/^\d+[.)]\s+/, "")}
+      </a>
+    </li>
+  ))}
+</ol>
+
+<style>
+  ol { padding-block: .5rem; }
+  a {
+    display: grid;
+    grid-template-columns: 1.75rem minmax(0, 1fr);
+    padding-block: .45rem;
+    color: var(--c-ink-soft);
+    line-height: 1.4;
+    overflow-wrap: anywhere;
+    font-size: .875rem;
+  }
+  span {
+    font: .6875rem/1.8 var(--font-mono);
+    letter-spacing: .05em;
+  }
+  a[aria-current] { color: var(--c-ink); font-weight: 600; }
+  a[aria-current] span, a:hover { color: var(--c-ember); }
+  a[aria-current] span { text-decoration: underline; text-underline-offset: .25rem; }
+  @media (min-width: 64rem) {
+    a { font-size: .8125rem; padding-block: .35rem; }
+  }
+</style>

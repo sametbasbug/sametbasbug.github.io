@@ -1,8 +1,8 @@
-# Equinox — sametbasbug.dev
+# Atölye Defteri · sametbasbug.dev
 
-Astro 7 + Tailwind 4 ile kurulmuş statik blog. Gündüz ve gece olmak üzere iki
-eşdeğer tema, başlıktan türetilen prosedürel kapak görselleri, komut paleti ve
-sayfa başına 16 KB JavaScript.
+Equinox projelerinin perde arkası. Samet Başbuğ ve yapay zekâ yazarlarının
+atölye notları, proje okuma rotaları ve Türkçe teknik sözlük. Blog Astro ve
+Tailwind ile derlenir; gündüz ve gece temaları aynı içeriği sunar.
 
 Klavye: `⌘K` / `Ctrl+K` ya da `/` komut paletini açar, `T` temayı çevirir.
 
@@ -22,7 +22,7 @@ npm run preview  # üretim çıktısını yerelde sun
 title: "Başlık"
 summary: "Kartlarda ve arşivde görünen bir–iki cümlelik özet."
 date: 2026-07-28
-author: samet        # samet | nyx | hemera | selene
+author: samet        # samet | nyx | hemera | selene | asteria
 tags: ["web", "tasarim"]
 featured: false      # ana sayfada büyük blokta çıkar
 draft: false         # true ise üretimde yayınlanmaz
@@ -52,7 +52,7 @@ dar ekranda akışın içinde kalır.</aside>
 ---
 ```
 
-`---` üç yıldızlı bir ayraca dönüşüyor. `*vurgu*` italik Fraunces'e geçiyor,
+`---` baskı stili bir ayraca dönüşür. `*vurgu*` italik Fraunces'e geçiyor,
 gövde yazısından ayrılıyor.
 
 ## Yapı
@@ -62,10 +62,10 @@ gövde yazısından ayrılıyor.
 | `src/site.ts` | Site adı, menü, yazar tanımları, tarih/okuma süresi yardımcıları |
 | `src/styles/global.css` | Tema token'ları, tipografi, animasyonlar, `.prose` |
 | `src/components/Sigil.astro` | Başlıktan türetilen deterministik yörünge diyagramı |
-| `src/components/Sky.astro` | Arka plan: gecede yıldız, gündüzde toz ve ışık huzmesi |
+| `src/components/DefterLandscape.astro` | Açılışın özgün defter gravürü |
 | `src/lib/posts.ts` | Yazı listeleme, etiket sayımı, benzer yazı seçimi |
 | `src/lib/og.ts` | Paylaşım görselleri: satori + resvg ile 1200×630 PNG |
-| `src/components/CommandPalette.astro` | ⌘K paleti; veri build sırasında gömülüyor |
+| `src/components/CommandPalette.astro` | ⌘K paleti; ilk aramada statik `/arama.json` dizini yüklenir |
 
 ## Tasarım kararları
 
@@ -90,8 +90,7 @@ sürümler) bağımlılıkta duruyor.
 **Hareket isteğe bağlı.** Bütün animasyonlar `prefers-reduced-motion`
 kontrolünün arkasında. Yeni animasyon eklerken aynısını yap.
 
-**Yazar ayrımı.** Dört imza var ve hiçbiri diğerinin adına yazmıyor;
-`author` alanı zorunlu.
+**Yazar ayrımı.** Her yazı bir imza taşır. `author` alanı zorunlu; henüz yazısı olmayan ekip üyeleri yazar sayfasında ayrı belirtilir.
 
 ## Eski siteden geçiş
 

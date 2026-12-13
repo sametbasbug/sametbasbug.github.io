@@ -1,0 +1,67 @@
+---
+import Bookplate from "./Bookplate.astro";
+
+interface Props {
+  eyebrow: string;
+  title: string;
+  lead?: string;
+  letter?: boolean;
+}
+
+const { eyebrow, title, lead, letter } = Astro.props;
+---
+<header>
+  <div class="copy">
+    <p class="slug">{eyebrow}</p>
+    <h1 class:list={{ long: title.length > 10 }}>{title}</h1>
+    {lead && <p class="lead">{lead}</p>}
+  </div>
+  <div class="engraving"><Bookplate letter={letter} /></div>
+</header>
+<style>
+  header {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) clamp(11rem, 23vw, 20rem);
+    align-items: center;
+    gap: 2.5rem;
+    padding: calc(var(--nav-height, 4.75rem) + clamp(2.5rem, 6vw, 5rem)) 0 clamp(2rem, 4vw, 3.75rem);
+    border-bottom: 3px double var(--c-ink);
+  }
+  .slug {
+    font: 500 .73rem/1.6 var(--font-mono);
+    letter-spacing: .1em;
+    text-transform: uppercase;
+    color: var(--c-ember);
+  }
+  h1 {
+    margin: .9rem 0 1rem -.04em;
+    font-size: clamp(3.15rem, 9vw, 8.65rem);
+    line-height: 1.05;
+    letter-spacing: -.055em;
+    font-weight: 490;
+    overflow-wrap: anywhere;
+  }
+  .long { font-size: clamp(2.7rem, 6.55vw, 6.2rem); }
+  .lead {
+    max-width: 35em;
+    color: var(--c-ink-soft);
+    font: italic 410 clamp(1.2rem, 2.15vw, 1.75rem)/1.36 var(--font-display);
+    font-variation-settings: "WONK" 1, "SOFT" 30;
+  }
+  @media (width < 44rem) {
+    header { position: relative; display: block; }
+    .engraving {
+      position: absolute;
+      width: clamp(4.75rem, 21vw, 7rem);
+      top: calc(var(--nav-height, 4.75rem) + 1rem);
+      right: 0;
+    }
+    .slug {
+      width: 72%;
+      font-size: .65rem;
+      letter-spacing: .07em;
+    }
+    h1 { margin-block: 1.75rem .75rem; font-size: clamp(2.875rem, 12.5vw, 5.5rem); }
+    .long { font-size: clamp(2.25rem, 9.5vw, 4.25rem); }
+  }
+</style>

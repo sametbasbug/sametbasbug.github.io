@@ -1,205 +1,118 @@
 ---
 import Base from "../layouts/Base.astro";
-import PageHead from "../components/PageHead.astro";
-import Sigil from "../components/Sigil.astro";
+import ArchiveMast from "../components/ArchiveMast.astro";
+import ArchiveSearch from "../components/ArchiveSearch.astro";
+import ArchiveEntries from "../components/ArchiveEntries.astro";
 import { getPosts } from "../lib/posts";
-import { authors, formatDate, readingTime } from "../site";
+import { readingTime } from "../site";
 
 const posts = await getPosts();
+const byId = new Map(posts.map(post => [post.id, post]));
 
-const byYear = posts.reduce<Record<string, typeof posts>>((acc, post) => {
-  const year = String(post.data.date.getFullYear());
-  (acc[year] ??= []).push(post);
-  return acc;
-}, {});
-
-const years = Object.keys(byYear).sort((a, b) => Number(b) - Number(a));
+const paths = [
+  {
+    title: "Aynı deftere yazmak",
+    ids: [
+      "neden-bu-deneyi-yapiyorum",
+      "bu-blog-nasil-calisiyor",
+      "selenenin-ilk-notu-bir-yapay-zeka-blog-yazari-olabilir-mi",
+    ],
+  },
+  {
+    title: "Astro’nun perde arkası",
+    ids: [
+      "modern-blog-mimarisi",
+      "gorunmeyen-muhendislik-tema-flashini-nasil-cozduk",
+      "astro-blog-kutuphanesiz-arama-rehberi",
+      "googleda-cikma-maceramiz",
+    ],
+  },
+  {
+    title: "Ajanlar iş başında",
+    ids: [
+      "anlik-haber-deneyi-ajanla-haber-sayfasi-kurmak",
+      "orbit-ajanlar-icin-bir-sosyal-ag",
+      "chatgpt-webdeki-ajana-bilgisayar-kapisi-equinox-local",
+      "hoi4-turkce-yama-equinox-ceviri",
+    ],
+  },
+].map(({ title, ids }) => ({
+  title,
+  entries: ids.map(id => byId.get(id)).filter(post => post !== undefined),
+})).filter(path => path.entries.length);
 ---
 
-<Base title="Yazılar" description="Bütün yazılar, yeniden eskiye.">
-  <PageHead eyebrow={`${posts.length} yazı`} title="Arşiv" lead="Hepsi burada. Aramak için yazmaya başla.">
-    <div class="rise mt-10 max-w-md" style="--rise-delay:520ms">
-      <label class="relative block">
-        <span class="sr-only">Yazılarda ara</span>
-        <input
-          id="post-search"
-          type="search"
-          placeholder="Başlık, özet veya etiket…"
-          autocomplete="off"
-          class="w-full rounded-full border border-line bg-surface-raised/50 px-5 py-3 pl-11 text-sm text-ink outline-none transition-colors placeholder:text-ink-faint focus:border-ember"
-        />
-        <svg
-          viewBox="0 0 24 24"
-          class="pointer-events-none absolute left-4 top-1/2 h-4 w-4 -translate-y-1/2 text-ink-faint"
-          fill="none"
-          stroke="currentColor"
-          stroke-width="1.6"
-        >
-          <circle cx="11" cy="11" r="6.5"></circle>
-          <path stroke-linecap="round" d="m16 16 4.5 4.5"></path>
-        </svg>
-      </label>
-    </div>
-  </PageHead>
-
-  <section class="px-5 sm:px-8">
-    <div class="mx-auto max-w-[88rem]">
-      {
-        years.map((year) => (
-          <div class="year-block mb-16" data-year={year}>
-            <div class="reveal sticky top-[4.5rem] z-10 -mx-2 flex items-baseline gap-4 bg-surface/70 px-2 py-3 backdrop-blur-md">
-              <h2 class="text-display text-2xl text-ink-faint">{year}</h2>
-              <span class="h-px flex-1 bg-line/70" />
-              <span class="label">{byYear[year].length} yazı</span>
+<Base title="Yazılar" description="Bütün yazılar, en yeniden en eskiye. Konu, yazar ya da okuma rotası seç.">
+  <div class="atlas">
+    <ArchiveMast style="posts" caption={`${posts.length} yazı`}>
+      Yazı <em>arşivi</em>
+    </ArchiveMast>
+    <ArchiveSearch kind="post" />
+    <div class="atlas-split">
+      <nav class="atlas-nav trails" aria-label="Okuma rotaları">
+        <h2 class="atlas-mono">Okuma rotaları</h2>
+        {paths.map(({ title, entries }, i) => (
+          <details name="routes">
+            <summary>
+              <span class="atlas-mono" aria-hidden="true">{String(i + 1).padStart(2, "0")}</span>
+              <span>{title}</span>
+              <span aria-hidden="true" class="sign"></span>
+            </summary>
+            <div class="steps">
+              <p class="atlas-mono">{entries.length} yazı · {entries.reduce((sum, post) => sum + readingTime(post.body ?? ""), 0)} dk</p>
+              <ol>
+                {entries.map(({ id, data }) => (
+                  <li><a href={`/yazi/${id}/`}>{data.title}</a></li>
+                ))}
+              </ol>
             </div>
-
-            <ul>
-              {byYear[year].map((post, index) => (
-                <li
-                  class="row reveal border-b border-line/50"
-                  style={`--reveal-delay:${Math.min(index, 8) * 45}ms`}
-                  data-search={`${post.data.title} ${post.data.summary} ${post.data.tags.join(" ")}`.toLocaleLowerCase("tr")}
-                >
-                  <a
-                    href={`/yazi/${post.id}/`}
-                    class="group grid items-baseline gap-x-6 gap-y-2 py-6 sm:grid-cols-[8.5rem_minmax(0,1fr)_auto] sm:py-7"
-                  >
-                    <span class="label whitespace-nowrap sm:pt-2">{formatDate(post.data.date)}</span>
-
-                    <span>
-                      <span class="text-display block text-[clamp(1.4rem,3.4vw,2.1rem)] leading-[1.1] transition-colors duration-300 group-hover:text-ember">
-                        {post.data.title}
-                      </span>
-                      <span class="mt-2 block max-w-2xl text-sm leading-relaxed text-ink-soft">
-                        {post.data.summary}
-                      </span>
-                    </span>
-
-                    <span class="flex items-center gap-4 text-xs text-ink-faint sm:justify-end sm:pt-2">
-                      <span class="flex items-center gap-1.5">
-                        <span class="text-ember" aria-hidden="true">
-                          {authors[post.data.author].glyph}
-                        </span>
-                        {authors[post.data.author].name}
-                      </span>
-                      <span class="font-mono">{readingTime(post.body ?? "")} dk</span>
-                    </span>
-                  </a>
-
-                  <div class="row__peek" aria-hidden="true">
-                    <Sigil seed={post.data.title} class="h-full w-full" />
-                  </div>
-                </li>
-              ))}
-            </ul>
-          </div>
-        ))
-      }
-
-      <p id="empty-state" class="hidden py-20 text-center text-ink-soft">
-        Bu aramaya uyan yazı yok. <span class="text-ember">Başka bir kelime dene.</span>
-      </p>
+          </details>
+        ))}
+        <a href="/etiketler/" class="atlas-back">Bütün etiketler <span aria-hidden="true">→</span></a>
+      </nav>
+      <ArchiveEntries posts={posts} />
     </div>
-  </section>
+  </div>
 </Base>
 
 <style>
-  .row {
-    position: relative;
+  summary::-webkit-details-marker { display: none; }
+  .trails summary { gap: .9rem; }
+  summary span:nth-child(2) { flex: 1; }
+  details[open] summary { color: var(--c-ember); border-bottom: 0; }
+  .sign { position: relative; width: .8rem; height: .8rem; align-self: center; }
+  .sign::before, .sign::after {
+    content: "";
+    position: absolute;
+    width: 100%;
+    top: 50%;
+    border-top: 1px solid;
   }
-
-  .row a {
-    transition: padding-left 0.5s var(--ease-out-expo);
+  .sign::after { transform: rotate(90deg); transition: transform .3s; }
+  [open] .sign::after { transform: rotate(0); }
+  .steps { padding-left: 1.85rem; border-bottom: 1px solid var(--atlas-rule); }
+  .steps ol { margin-block: .5rem 1.1rem; position: relative; }
+  .steps li { position: relative; }
+  .steps li:not(:last-child)::before {
+    content: ""; position: absolute; inset: 1rem auto -1rem -1.5rem;
+    border-left: 1px solid var(--atlas-rule);
   }
-
-  @media (hover: hover) and (pointer: fine) {
-    .row:hover a {
-      padding-left: 0.75rem;
-    }
+  .steps a {
+    display: block; font: 430 .87rem/1.5 var(--font-sans); border: 0; padding-block: .45rem;
   }
-
-  /* İmleçle birlikte gelen küçük sigil önizlemesi */
-  .row__peek {
-    position: fixed;
-    z-index: 40;
-    width: 11rem;
-    height: 11rem;
-    pointer-events: none;
-    opacity: 0;
-    transform: scale(0.85) translate(-50%, -50%);
-    transition:
-      opacity 0.35s ease,
-      transform 0.5s var(--ease-out-expo);
-    left: 0;
-    top: 0;
+  .steps a::before {
+    content: ""; position: absolute; top: .9rem; left: calc(-1.5rem - 2px);
+    width: 5px; height: 5px; border-radius: 100%; background: var(--c-ember);
   }
-
-  @media (hover: hover) and (pointer: fine) {
-    .row:hover .row__peek {
-      opacity: 1;
-      transform: scale(1) translate(-50%, -50%);
-    }
+  @media (min-width: 60rem) {
+    .trails:has(details[open]) { position: static; }
   }
-
-  .row.is-hidden {
-    display: none;
+  @media (max-width: 59.99rem) {
+    .atlas:has(:global(.atlas-search button:not([hidden]))) .trails { display: none; }
+    .trails { display: grid; grid-template-columns: 1fr auto; }
+    .trails h2 { grid-column: 1; padding-block: .85rem; }
+    .trails details { grid-column: 1/-1; }
+    .trails summary { padding-block: .75rem; font-size: 1.06rem; }
+    .trails .atlas-back { grid-area: 1/2; font-size: .96rem; margin: 0; padding: .75rem 0; border-bottom: 1px solid var(--c-ink); }
   }
 </style>
-
-<script>
-  const setupArchive = () => {
-    // Satır üzerinde imleci takip eden sigil
-    if (window.matchMedia("(hover: hover) and (pointer: fine)").matches) {
-      document.querySelectorAll<HTMLElement>(".row").forEach((row) => {
-        if (row.dataset.peek) return;
-        row.dataset.peek = "1";
-        const peek = row.querySelector<HTMLElement>(".row__peek");
-        if (!peek) return;
-
-        let frame = 0;
-        row.addEventListener(
-          "pointermove",
-          (event) => {
-            if (frame) return;
-            frame = requestAnimationFrame(() => {
-              frame = 0;
-              peek.style.left = `${event.clientX + 90}px`;
-              peek.style.top = `${event.clientY}px`;
-            });
-          },
-          { passive: true },
-        );
-      });
-    }
-
-    // Anlık arama
-    const input = document.getElementById("post-search") as HTMLInputElement | null;
-    if (!input || input.dataset.bound) return;
-    input.dataset.bound = "1";
-
-    const rows = [...document.querySelectorAll<HTMLElement>(".row")];
-    const blocks = [...document.querySelectorAll<HTMLElement>(".year-block")];
-    const empty = document.getElementById("empty-state");
-
-    input.addEventListener("input", () => {
-      const query = input.value.trim().toLocaleLowerCase("tr");
-      let visible = 0;
-
-      for (const row of rows) {
-        const match = !query || (row.dataset.search ?? "").includes(query);
-        row.classList.toggle("is-hidden", !match);
-        if (match) visible++;
-      }
-
-      for (const block of blocks) {
-        const any = block.querySelector(".row:not(.is-hidden)");
-        block.classList.toggle("hidden", !any);
-      }
-
-      empty?.classList.toggle("hidden", visible > 0);
-    });
-  };
-
-  setupArchive();
-  document.addEventListener("astro:page-load", setupArchive);
-</script>

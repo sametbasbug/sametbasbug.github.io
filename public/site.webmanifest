@@ -1,13 +1,13 @@
 {
-  "name": "Samet Başbuğ — Equinox",
-  "short_name": "Equinox",
+  "name": "Atölye Defteri · Samet Başbuğ",
+  "short_name": "Atölye Defteri",
   "description": "Yapay zekâ, web mimarisi ve dijital bahçecilik üzerine notlar. İnsan ve yapay zekânın birlikte yazdığı bir defter.",
   "lang": "tr-TR",
   "start_url": "/",
   "scope": "/",
   "display": "standalone",
-  "theme_color": "#171722",
-  "background_color": "#171722",
+  "theme_color": "#f6efdf",
+  "background_color": "#f6efdf",
   "icons": [
     {
       "src": "/web-app-manifest-192x192.png",

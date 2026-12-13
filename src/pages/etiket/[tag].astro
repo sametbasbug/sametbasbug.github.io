@@ -1,7 +1,7 @@
 ---
 import Base from "../../layouts/Base.astro";
-import PageHead from "../../components/PageHead.astro";
-import PostCard from "../../components/PostCard.astro";
+import ArchiveMast from "../../components/ArchiveMast.astro";
+import ArchiveEntries from "../../components/ArchiveEntries.astro";
 import { getPosts, getTags } from "../../lib/posts";
 import { tagLabel } from "../../tags";
 
@@ -10,26 +10,49 @@ export async function getStaticPaths() {
   const tags = await getTags();
   return tags.map(({ tag }) => ({
     params: { tag },
-    props: { posts: posts.filter((post) => post.data.tags.includes(tag)) },
+    props: { posts: posts.filter((post) => post.data.tags.some(id => id === tag)) },
   }));
 }
 
 const { tag } = Astro.params;
 const { posts } = Astro.props;
+const counts = new Map<string, number>();
+for (const post of posts) {
+  for (const other of post.data.tags) {
+    if (other !== tag) counts.set(other, (counts.get(other) ?? 0) + 1);
+  }
+}
+const neighbors = [...counts].sort(([a, x], [b, y]) => y - x || tagLabel(a).localeCompare(tagLabel(b), "tr"));
 ---
 
-<Base title={tagLabel(tag)} description={`${tag} etiketli yazılar.`}>
-  <PageHead
-    eyebrow={`${posts.length} yazı`}
-    title={tagLabel(tag)}
-    lead={`Bu etiketi taşıyan her şey. Diğer konular için etiket haritasına bakabilirsin.`}
-  >
-    <a href="/etiketler/" class="link-underline label mt-8 inline-block text-ember">← Bütün etiketler</a>
-  </PageHead>
-
-  <section class="px-5 sm:px-8">
-    <div class="mx-auto grid max-w-[88rem] gap-x-6 gap-y-12 sm:grid-cols-2 lg:grid-cols-3">
-      {posts.map((post, index) => <PostCard post={post} index={index} />)}
+<Base title={tagLabel(tag)} description={`${tagLabel(tag)} etiketli yazılar.`}>
+  <div class="atlas">
+    <ArchiveMast style="tags" caption={`${posts.length} yazı`} back={{ href: "/etiketler/", label: "Etiketler" }}>
+      {tagLabel(tag)}
+    </ArchiveMast>
+    <div class="atlas-split">
+      <nav class="atlas-nav neighbors" aria-label="Diğer konular">
+        {neighbors.length > 0 && (
+          <>
+            <h2 class="atlas-mono">Ortak etiketler</h2>
+            {neighbors.map(([id, count]) => (
+              <a href={`/etiket/${id}/`}>{tagLabel(id)}<span class="atlas-mono">{count}<span class="sr-only"> ortak yazı</span></span></a>
+            ))}
+          </>
+        )}
+        <a href="/yazilar/" class="atlas-back">Bütün yazılar <span aria-hidden="true">→</span></a>
+      </nav>
+      <ArchiveEntries posts={posts} />
     </div>
-  </section>
+  </div>
 </Base>
+
+<style>
+  .neighbors { position: static; }
+  @media (max-width: 59.99rem) {
+    .neighbors { display: flex; flex-wrap: wrap; gap: 0 1.5rem; }
+    .neighbors h2 { width: 100%; }
+    .neighbors a { padding-block: .65rem; font-size: 1rem; }
+    .neighbors .atlas-back { margin-top: 0; }
+  }
+</style>

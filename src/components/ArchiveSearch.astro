@@ -1,0 +1,116 @@
+---
+interface Props { kind: "post" | "term"; }
+const { kind } = Astro.props;
+const isPost = kind === "post";
+const noun = isPost ? "yazı" : "terim";
+---
+<div class="atlas-search" role="search" aria-label={isPost ? "Yazılar" : "Sözlük"} data-atlas-search data-noun={noun} hidden>
+  <label>
+    <span class="sr-only">{isPost ? "Yazılarda ara" : "Sözlükte ara"}</span>
+    <svg viewBox="0 0 24 24" aria-hidden="true" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.55">
+      <circle cx="10" cy="10" r="7"></circle>
+      <path d="m15 15 6.5 6.5"></path>
+    </svg>
+    <input
+      id={isPost ? "post-search" : "term-search"}
+      type="search"
+      placeholder={isPost ? "Başlık, özet, etiket veya yazar ara" : "Terim veya tanım ara"}
+      autocomplete="off"
+      aria-controls="atlas-results"
+    />
+  </label>
+  <button type="button" hidden>Temizle</button>
+  <p class="atlas-mono" role="status"></p>
+</div>
+
+<style>
+  .atlas-search, label { display: flex; align-items: center; gap: 1rem; }
+  .atlas-search { flex-wrap: wrap; gap: 0 .85rem; border-bottom: 1px solid var(--atlas-rule); }
+  .atlas-search:focus-within { border-color: var(--c-ember); box-shadow: 0 1px var(--c-ember); }
+  /* Arama bağlanırken aşağıdaki dizini yerinden oynatma. */
+  @media (scripting: enabled) {
+    .atlas-search[hidden] { display: flex; visibility: hidden; }
+  }
+  label { flex: 1; min-width: 0; }
+  svg { flex: none; color: var(--c-ember); }
+  input {
+    width: 100%;
+    min-width: 0;
+    padding-block: 1.1rem;
+    font-size: 1rem;
+    outline: none;
+    appearance: none;
+  }
+  input::-webkit-search-cancel-button { display: none; }
+  input::placeholder { color: var(--c-ink-soft); }
+  button { font-size: .85rem; padding-block: .75rem; color: var(--c-ember); cursor: pointer; }
+  button:hover { text-decoration: underline; }
+  p { color: var(--c-ink-soft); }
+  p:empty { display: none; }
+  @media (max-width: 42rem) {
+    label { gap: .65rem; }
+    input::placeholder { font-size: .87rem; }
+    p { width: 100%; padding-bottom: .75rem; }
+  }
+</style>
+
+<script>
+  import { foldSearch } from "../lib/archive-search";
+
+  function bindSearch() {
+    const bar = document.querySelector<HTMLElement>("[data-atlas-search]");
+    const results = document.getElementById("atlas-results");
+    if (!bar || !results || bar.dataset.bound) return;
+    bar.dataset.bound = "1";
+
+    const noun = bar.dataset.noun;
+    const input = bar.querySelector("input")!;
+    const clear = bar.querySelector("button")!;
+    const status = bar.querySelector("p")!;
+    const groups = Array.from(results.querySelectorAll<HTMLElement>("[data-group]"), (group) => ({
+      group,
+      count: group.querySelector<HTMLElement>("[data-count]")!,
+      nav: document.querySelector<HTMLElement>(`[data-jump="${group.id}"]`),
+      rows: Array.from(group.querySelectorAll<HTMLElement>("[data-record]"), (row) => ({
+        row,
+        text: foldSearch(Array.from(row.querySelectorAll("time, a:not(.entry-title), p, h3"), part => part.textContent).join(" ")),
+      })),
+    }));
+
+    function filter() {
+      const query = foldSearch(input.value).split(" ");
+      let total = 0;
+      for (const { group, count, rows, nav } of groups) {
+        let matches = 0;
+        for (const { row, text } of rows) {
+          row.hidden = !query.every((part) => text.includes(part));
+          if (!row.hidden) matches++;
+        }
+        const label = `${matches} ${noun}`;
+        count.textContent = label;
+        group.hidden = matches === 0;
+        if (nav) {
+          nav.hidden = group.hidden;
+          nav.querySelector("span")!.textContent = String(matches);
+        }
+        total += matches;
+      }
+      clear.hidden = !input.value;
+      status.textContent = input.value ? total ? `${total} sonuç` : "Eşleşme yok. Başka bir sözcük dene." : "";
+      const nav = document.querySelector<HTMLElement>("[data-term-nav]");
+      if (nav) nav.hidden = !total;
+      results.hidden = !total;
+    }
+
+    input.addEventListener("input", filter);
+    clear.addEventListener("click", () => {
+      input.value = "";
+      filter();
+      input.focus();
+    });
+    bar.hidden = false;
+    filter();
+  }
+  bindSearch();
+  document.addEventListener("astro:page-load", bindSearch);
+</script>
