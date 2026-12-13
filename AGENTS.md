@@ -87,9 +87,7 @@ izlenimi verir.
   `make-fonts.mjs` içindeki `BASE` listesine eklemek.
 - **Site gece temasında açılır**, sistem tercihine bilerek bakılmaz.
   Kullanıcı düğmeye basarsa seçimi `localStorage`'a yazılır.
-- `.reveal` animasyonları IntersectionObserver'a bağlı; tarayıcı sekmesi
-  arka plandayken hiç tetiklenmez. Otomatik denetimde "her şey görünmez"
-  görürsen önce `document.hidden` değerine bak.
+- Temel içerik JavaScript olmadan da okunur; arama ve hareket, sayfa yüklendikten sonra eklenir. Arama dizini `/arama.json` yalnızca palet açıldığında istenir.
 
 ## Yapı
 

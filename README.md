@@ -52,7 +52,7 @@ dar ekranda akışın içinde kalır.</aside>
 ---
 ```
 
-`---` üç yıldızlı bir ayraca dönüşüyor. `*vurgu*` italik Fraunces'e geçiyor,
+`---` baskı stili bir ayraca dönüşür. `*vurgu*` italik Fraunces'e geçiyor,
 gövde yazısından ayrılıyor.
 
 ## Yapı
@@ -62,10 +62,10 @@ gövde yazısından ayrılıyor.
 | `src/site.ts` | Site adı, menü, yazar tanımları, tarih/okuma süresi yardımcıları |
 | `src/styles/global.css` | Tema token'ları, tipografi, animasyonlar, `.prose` |
 | `src/components/Sigil.astro` | Başlıktan türetilen deterministik yörünge diyagramı |
-| `src/components/Sky.astro` | Arka plan: gecede yıldız, gündüzde toz ve ışık huzmesi |
+| `src/components/DefterLandscape.astro` | Açılışın özgün defter gravürü |
 | `src/lib/posts.ts` | Yazı listeleme, etiket sayımı, benzer yazı seçimi |
 | `src/lib/og.ts` | Paylaşım görselleri: satori + resvg ile 1200×630 PNG |
-| `src/components/CommandPalette.astro` | ⌘K paleti; veri build sırasında gömülüyor |
+| `src/components/CommandPalette.astro` | ⌘K paleti; ilk aramada statik `/arama.json` dizini yüklenir |
 
 ## Tasarım kararları
 
