@@ -1,7 +1,8 @@
 ---
 import { render } from "astro:content";
 import Base from "../../layouts/Base.astro";
-import Sigil from "../../components/Sigil.astro";
+import ArticlePrint from "../../components/ArticlePrint.astro";
+import ArticleContents from "../../components/ArticleContents.astro";
 import PostCard from "../../components/PostCard.astro";
 import { getPosts, relatedTo } from "../../lib/posts";
 import { authors, formatDate, readingTime } from "../../site";
@@ -9,333 +10,407 @@ import { tagLabel } from "../../tags";
 
 export async function getStaticPaths() {
   const posts = await getPosts();
-  return posts.map((post) => ({ params: { slug: post.id }, props: { post } }));
+  return posts.map((post, index) => {
+    const next = posts.length > 1 ? posts[(index + 1) % posts.length] : null;
+    return {
+      params: { slug: post.id },
+      props: {
+        post,
+        number: posts.length - index,
+        next,
+        related: relatedTo(post, posts.filter((entry) => entry !== next)),
+      },
+    };
+  });
 }
 
-const { post } = Astro.props;
+const { post, number, next, related } = Astro.props;
 const { Content, headings } = await render(post);
-
-const all = await getPosts();
-const related = relatedTo(post, all);
-
-// Sıradaki: bir sonraki (daha eski) yazı; sondaysak başa dönüyoruz.
-const position = all.findIndex((entry) => entry.id === post.id);
-const next = all.length > 1 ? all[(position + 1) % all.length] : null;
+const { title, date, updated, summary, tags } = post.data;
 const author = authors[post.data.author];
-const minutes = readingTime(post.body ?? "");
+const authorUrl = `/yazar/${post.data.author}/`;
 const toc = headings.filter((heading) => heading.depth === 2);
 ---
 
-<Base
-  title={post.data.title}
-  description={post.data.summary}
-  ogType="article"
-  image={`/og/${post.id}.png`}
->
-  <!-- Okuma ilerlemesi -->
-  <div class="reading-bar" aria-hidden="true"><span id="reading-fill"></span></div>
+<Base title={title} description={summary} ogType="article" image={`/og/${post.id}.png`}>
+  <article class="sheet" id="yazi">
+    <div class="reading-rule" aria-hidden="true"></div>
+    <header>
+      <nav class="running-head proof" aria-label="Konum">
+        <a href="/yazilar/">← Yazılar</a>
+        <span class="rule"></span>
+        <span>Yazı № {String(number).padStart(3, "0")}</span>
+      </nav>
 
-  <article>
-    <!-- ————————————————————————— BAŞLIK ————————————————————————— -->
-    <header class="relative overflow-hidden px-5 pt-36 pb-16 sm:px-8 sm:pt-44 sm:pb-20">
-      <div
-        class:list={[
-          "pointer-events-none absolute -top-24 right-[-14%] w-[38rem] max-w-[80vw] sm:opacity-60",
-          post.data.cover ? "opacity-30" : "opacity-40",
-        ]}
-        aria-hidden="true"
-        transition:name={`sigil-${post.id}`}
-      >
-        {
-          post.data.cover ? (
-            /* Kapak varsa başlığın arkasında yumuşatılmış bir doku olarak
-               duruyor; asıl gösterimi kartlarda ve paylaşımlarda. */
-            <img
-              src={post.data.cover}
-              alt=""
-              class="aspect-square h-full w-full rounded-full object-cover blur-2xl saturate-150"
-            />
-          ) : (
-            <Sigil
-              seed={post.data.title}
-              detail={1.4}
-              weight={1.7}
-              class="h-full w-full animate-[drift_28s_ease-in-out_infinite_alternate]"
-            />
-          )
-        }
+      <div class="spread opening">
+        <div>
+          <h1>{title}</h1>
+          <p class="deck">{summary}</p>
+        </div>
+        <div class="plate">
+          <ArticlePrint post={post} />
+        </div>
       </div>
-
-      <div class="relative mx-auto grid max-w-[74rem] gap-12 lg:grid-cols-[minmax(0,1fr)_13rem]">
-        <div class="mx-auto w-full max-w-[42rem]">
-        <nav class="label flex flex-wrap items-center gap-2" aria-label="Konum">
-          <a href="/yazilar/" class="transition-colors hover:text-ember">Yazılar</a>
-          <span aria-hidden="true">/</span>
-          <span class="text-ink-soft">{formatDate(post.data.date)}</span>
-        </nav>
-
-        <h1 class="text-display mt-6 text-[clamp(2.25rem,6.5vw,4.5rem)]">
-          <span class="line-mask"><span style="--line-delay:120ms">{post.data.title}</span></span>
-        </h1>
-
-        <p class="rise mt-7 text-xl leading-relaxed text-ink-soft" style="--rise-delay:360ms">
-          {post.data.summary}
-        </p>
-
-        <div
-          class="rise mt-9 flex flex-wrap items-center gap-x-5 gap-y-3 border-t border-line/60 pt-6 text-sm text-ink-faint"
-          style="--rise-delay:460ms"
-        >
-          <a href={`/yazar/${post.data.author}/`} class="group flex items-center gap-2.5">
-            <span
-              class="grid h-9 w-9 place-items-center rounded-full border border-line text-base transition-colors group-hover:border-ember"
-              style={`color: oklch(72% 0.15 ${author.hue})`}
-              aria-hidden="true"
-            >
-              {author.glyph}
-            </span>
-            <span>
-              <span class="block text-ink-soft transition-colors group-hover:text-ink">{author.name}</span>
-              <span class="block text-xs">{author.role}</span>
-            </span>
-          </a>
-          <span class="h-px flex-1 bg-line"></span>
-          <span class="font-mono">{minutes} dk okuma</span>
+      <div class="imprint">
+        <a href={authorUrl} rel="author">
+          <img src={author.avatar} width="42" height="42" alt="" class:list={[author.pixelated && "pixel"]} />
+          <span>{author.name}<small>{author.role}</small></span>
+        </a>
+        <div class="dates">
+          <time datetime={date.toISOString()}>{formatDate(date)}</time>
+          {updated && <small>Güncelleme: <time datetime={updated.toISOString()}>{formatDate(updated)}</time></small>}
         </div>
-
-        {
-          post.data.tags.length > 0 && (
-            <div class="rise mt-5 flex flex-wrap gap-2" style="--rise-delay:520ms">
-              {post.data.tags.map((tag) => (
-                <a
-                  href={`/etiket/${tag}/`}
-                  class="label rounded-full border border-line/70 px-3 py-1 transition-colors hover:border-ember hover:text-ember"
-                >
-                  {tagLabel(tag)}
-                </a>
-              ))}
-            </div>
-          )
-        }
-        </div>
+        <span class="proof">{readingTime(post.body ?? "")} dk okuma</span>
       </div>
     </header>
 
-    <!-- ————————————————————————— GÖVDE ————————————————————————— -->
-    <div class="px-5 sm:px-8">
-      <div class="mx-auto grid max-w-[74rem] gap-12 lg:grid-cols-[minmax(0,1fr)_13rem]">
-        <div class="prose mx-auto w-full max-w-[42rem]">
-          <Content />
+    <div class="spread reading">
+      {toc.length > 1 && (
+        <details class="brief">
+          <summary class="proof">İçindekiler</summary>
+          <ArticleContents headings={toc} />
+        </details>
+      )}
+      <div class="prose" id="metin"><Content /></div>
+      <aside>
+        <div class="margin">
+          {toc.length > 1 && (
+            <nav class="chapters" aria-label="İçindekiler">
+              <p class="proof">İçindekiler</p>
+              <ArticleContents headings={toc} />
+            </nav>
+          )}
+          <a class="proof" href="#yazi">Başa dön ↑</a>
         </div>
-
-        {
-          toc.length > 1 && (
-            <aside class="order-first hidden lg:order-none lg:block">
-              <div class="sticky top-28">
-                <p class="label">İçindekiler</p>
-                <ol class="mt-4 space-y-2.5 border-l border-line/70 text-sm">
-                  {toc.map((heading) => (
-                    <li>
-                      <a
-                        href={`#${heading.slug}`}
-                        class="toc-link -ml-px block border-l border-transparent pl-4 text-ink-faint transition-colors hover:border-ember hover:text-ink"
-                        data-toc={heading.slug}
-                      >
-                        {heading.text}
-                      </a>
-                    </li>
-                  ))}
-                </ol>
-              </div>
-            </aside>
-          )
-        }
-      </div>
+      </aside>
     </div>
 
-    <!-- ————————————————————————— ALT ————————————————————————— -->
-    <div class="mt-24 px-5 sm:px-8">
-      <div class="mx-auto grid max-w-[74rem] gap-12 lg:grid-cols-[minmax(0,1fr)_13rem]">
-        <div class="mx-auto w-full max-w-[42rem] border-t border-line/60 pt-10">
-        <p class="text-sm leading-relaxed text-ink-soft">
-          <span class="text-ember" aria-hidden="true">{author.glyph}</span>
-          <strong class="text-ink">{author.name}</strong> — {author.bio}
-        </p>
-        <a href={`/yazar/${post.data.author}/`} class="link-underline label mt-4 inline-block text-ember">
-          Bu yazarın bütün yazıları →
-        </a>
-        </div>
-      </div>
-    </div>
+    <footer class="signature">
+      {tags.length > 0 && (
+        <nav class="subjects" aria-label="Etiketler">
+          {tags.map((tag) => <a href={`/etiket/${tag}/`}>{tagLabel(tag)}</a>)}
+        </nav>
+      )}
+      <a href={authorUrl} class="author">
+        <img src={author.avatar} width="60" height="60" loading="lazy" class:list={[author.pixelated && "pixel"]} alt="" />
+        <span>
+          <strong>{author.name}</strong>
+          <span>{author.bio}</span>
+          <span class="proof">Bütün yazıları →</span>
+        </span>
+      </a>
+      <a href="#yazi" class="proof return">Başa dön ↑</a>
+    </footer>
   </article>
 
-  {
-    next && (
-      <a href={`/yazi/${next.id}/`} class="next group relative mt-24 block overflow-hidden border-y border-line/60">
-        <div class="next__art" aria-hidden="true">
-          <Sigil seed={next.data.title} detail={1.5} weight={1.7} class="h-full w-full" />
-        </div>
-
-        <div class="relative mx-auto flex max-w-[88rem] flex-col gap-6 px-5 py-16 sm:px-8 sm:py-24">
-          <span class="label flex items-center gap-3">
-            <span class="inline-block h-px w-10 bg-ember" />
-            Sıradaki
-          </span>
-
-          <h2 class="text-display max-w-4xl text-[clamp(1.9rem,5.5vw,4rem)] transition-colors duration-500 group-hover:text-ember">
-            {next.data.title}
-          </h2>
-
-          <span class="flex items-center gap-4 text-sm text-ink-faint">
-            <span>{authors[next.data.author].name}</span>
-            <span class="next__arrow text-ember">→</span>
-          </span>
-        </div>
+  <div class="afterword">
+    {next && (
+      <a href={`/yazi/${next.id}/`} class="next">
+        <span class="proof">Sıradaki yazı</span>
+        <h2>{next.data.title}</h2>
+        <span class="next-name">{authors[next.data.author].name}</span>
+        <svg viewBox="0 0 74 52" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+          <path d="M1 26H71M46 1l25 25-25 25" />
+        </svg>
       </a>
-    )
-  }
-
-  {
-    related.length > 0 && (
-      <section class="px-5 pt-28 sm:px-8">
-        <div class="mx-auto max-w-[88rem]">
-          <h2 class="text-display reveal border-b border-line/60 pb-5 text-3xl">Bunlar da ilgini çekebilir</h2>
-          <div class="mt-10 grid gap-x-6 gap-y-12 sm:grid-cols-2 lg:grid-cols-3">
-            {related.map((item, index) => (
-              <PostCard post={item} index={index} size="sm" />
-            ))}
-          </div>
-        </div>
+    )}
+    {related.length > 0 && (
+      <section class="related">
+        <h2>Benzer yazılar</h2>
+        <div>{related.map((item, index) => <PostCard post={item} index={index} size="sm" />)}</div>
       </section>
-    )
-  }
+    )}
+  </div>
 </Base>
 
 <style>
-  .reading-bar {
+  .sheet, .afterword {
+    width: min(74rem, 100% - 2 * var(--page-gutter, 1.25rem));
+    margin-inline: auto;
+    overflow-wrap: anywhere;
+  }
+  .sheet {
+    padding-top: calc(var(--nav-height, 4.75rem) + clamp(2rem, 5vw, 4.5rem));
+  }
+  .reading-rule {
+    height: 3px;
+    background: var(--c-ember);
+    transform-origin: left;
+    transform: scaleX(0);
     position: fixed;
-    top: 0;
-    left: 0;
-    right: 0;
+    inset: 0 0 auto;
     z-index: 60;
-    height: 2px;
-    background: transparent;
     pointer-events: none;
   }
-
-  .reading-bar span {
-    display: block;
-    height: 100%;
-    width: 0;
-    background: linear-gradient(90deg, var(--c-ember), var(--c-veil));
-    transform-origin: left;
+  .proof {
+    font: 500 .71875rem/1.5 var(--font-mono);
+    letter-spacing: .11em;
+    text-transform: uppercase;
   }
-
-  /* Tarayıcı destekliyorsa çubuk doğrudan scroll'a bağlanır: JS yok. */
-  @supports (animation-timeline: scroll()) {
-    .reading-bar span {
-      width: 100%;
-      transform: scaleX(0);
-      animation: read-progress linear both;
-      animation-timeline: scroll(root block);
-    }
+  .running-head, .imprint {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 1rem;
+    color: var(--c-ink-soft);
   }
-
-  @keyframes read-progress {
-    from { transform: scaleX(0); }
-    to { transform: scaleX(1); }
+  .running-head a, .chapters p, .author .proof, .next .proof, .return { color: var(--c-ember); }
+  .running-head a:hover, .author:hover .proof, .return:hover { text-decoration: underline; text-underline-offset: .3rem; }
+  .running-head .rule { height: 1px; background: var(--c-line); flex: 1; }
+  .opening {
+    margin-block: clamp(1.7rem, 3vw, 3rem) clamp(1.6rem, 3vw, 2.5rem);
+    align-items: center;
   }
-
-  .toc-link[aria-current="true"] {
-    color: var(--c-ink);
-    border-left-color: var(--c-ember);
+  h1 {
+    font-size: clamp(2rem, 5vw, 4.45rem);
+    line-height: 1.12;
+    letter-spacing: -.04em;
+    font-weight: 510;
   }
-
-  :global(.prose h2),
-  :global(.prose h3) {
-    scroll-margin-top: 7rem;
+  .deck {
+    color: var(--c-ink-soft);
+    font: italic 410 clamp(1.14rem, 1.8vw, 1.45rem)/1.46 var(--font-display);
+    font-variation-settings: "SOFT" 30, "WONK" 1;
+    margin-top: 1.3rem;
   }
-
-  /* Sıradaki yazı bandı — sigil imlecin geldiği tarafta açılıyor */
-  .next__art {
+  .plate {
+    position: relative;
+    margin: 2rem auto 0;
+    max-width: min(24rem, 94%);
+    padding: 5px;
+    border: 1px solid var(--c-line);
+    transform: rotate(1.6deg);
+    box-shadow: .22rem .32rem 0 color-mix(in srgb, var(--c-ink) 10%, transparent);
+  }
+  .plate::after {
+    content: "";
     position: absolute;
-    top: 50%;
-    right: 4%;
-    width: 26rem;
-    max-width: 55vw;
-    aspect-ratio: 1;
-    translate: 0 -50%;
-    opacity: 0.25;
-    transform: scale(0.82) rotate(-12deg);
-    transition:
-      opacity 0.8s var(--ease-out-expo),
-      transform 1s var(--ease-out-expo);
+    top: -.5rem;
+    left: 39%;
+    width: 22%;
+    height: 1.1rem;
+    background: color-mix(in srgb, #e7d8b5 71%, transparent);
+    transform: rotate(-5deg);
+    clip-path: polygon(2% 0, 99% 0, 97% 25%, 100% 41%, 98% 69%, 100% 100%, 0 100%, 2% 72%, 0 51%, 2% 37%, 0 26%);
   }
-
-  .next:hover .next__art {
-    opacity: 0.7;
-    transform: scale(1) rotate(0deg);
+  .imprint {
+    border-block: 1px solid var(--c-line);
+    padding-block: 1rem;
+    justify-content: space-between;
+    font-size: .875rem;
   }
-
-  .next__arrow {
-    display: inline-block;
-    transition: transform 0.6s var(--ease-out-expo);
+  .imprint a {
+    display: flex;
+    align-items: center;
+    gap: .9rem;
+    margin-right: auto;
+    color: var(--c-ink);
+    font-weight: 600;
   }
-
-  .next:hover .next__arrow {
-    transform: translateX(0.6rem);
+  .sheet img { border-radius: 50%; object-fit: cover; flex: none; }
+  .pixel { image-rendering: pixelated; }
+  .imprint small {
+    display: block;
+    font-size: .775rem;
+    color: var(--c-ink-soft);
+    margin-top: .12rem;
+    font-weight: 400;
   }
-
-  @media (prefers-reduced-motion: reduce) {
-    .next__art,
-    .next__arrow {
-      transition: none;
+  .reading { margin-top: clamp(2rem, 5vw, 4rem); }
+  .brief {
+    margin-bottom: 2rem;
+    border-bottom: 1px solid var(--c-line);
+  }
+  .brief summary { cursor: pointer; padding-bottom: 1rem; color: var(--c-ember); }
+  .brief[open] summary { padding-bottom: .25rem; }
+  aside { display: none; }
+  .prose {
+    min-width: 0;
+    font-size: clamp(1.025rem, 1.5vw, 1.14rem);
+    line-height: 1.8;
+    color: color-mix(in srgb, var(--c-ink) 76%, var(--c-ink-soft));
+    overflow-wrap: anywhere;
+  }
+  .prose :global(:is(h2,h3,h4)) {
+    scroll-margin-top: .5rem;
+    font-weight: 530;
+  }
+  .prose :global(h2) { line-height: 1.18; }
+  .prose :global(pre) { max-width: 100%; border-radius: 2px; overflow-x: auto; }
+  .prose :global(table) {
+    display: block;
+    overflow-x: auto;
+    max-width: 100%;
+  }
+  .prose :global(:is(th,td)) { min-width: 7rem; }
+  .prose :global(figure img) { border-radius: 2px; }
+  .signature {
+    margin-top: 3.5rem;
+    max-width: 44rem;
+    border-top: 1px solid var(--c-line);
+    color: var(--c-ink-soft);
+  }
+  .subjects {
+    display: flex;
+    gap: .5rem 1.2rem;
+    flex-wrap: wrap;
+    margin: 1.25rem 0;
+    font: .85rem/1.7 var(--font-mono);
+  }
+  .subjects a::before { content: "#"; color: var(--c-ember); }
+  .author {
+    display: flex;
+    gap: 1.25rem;
+    align-items: flex-start;
+    padding-block: 1.5rem;
+  }
+  .author > span { display: grid; gap: .5rem; font-size: .98rem; line-height: 1.6; }
+  .author strong, .next-name {
+    font: italic 470 1.4rem/1.2 var(--font-display);
+    color: var(--c-ink);
+  }
+  .author .proof { margin-top: .35rem; }
+  .return { display: inline-block; padding-block: .5rem; }
+  .afterword { margin-top: clamp(3rem, 7vw, 6rem); }
+  .next {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    align-items: center;
+    column-gap: 1.5rem;
+    border-top: 3px double var(--c-ink);
+    border-bottom: 1px solid var(--c-ink);
+    padding: clamp(1.75rem, 4vw, 3rem) 0;
+  }
+  .next h2 {
+    font-size: clamp(1.65rem, 3.5vw, 3rem);
+    font-weight: 500;
+    line-height: 1.14;
+    max-width: 52rem;
+    margin: 1rem 0;
+    text-wrap: pretty;
+    transition: color .2s;
+  }
+  .next-name { font-size: 1.15rem; }
+  .next svg {
+    width: clamp(2rem, 5vw, 4.6rem);
+    margin-right: .5rem;
+    color: var(--c-ember);
+    grid-area: 1 / 2 / span 3;
+  }
+  .related { margin-top: clamp(2.5rem, 6vw, 5rem); }
+  .related h2 { font-size: 2rem; margin-bottom: 1.65rem; font-weight: 480; }
+  .related > div { display: grid; gap: 2.5rem 2rem; }
+  .imprint a:hover, .subjects a:hover, .next:hover h2, .margin > a:hover { color: var(--c-ember); }
+  @media (prefers-reduced-motion: no-preference) {
+    .next svg { transition: transform .5s var(--ease-out-expo); }
+    .next:hover svg { transform: translateX(.5rem); }
+  }
+  @media (max-width: 63.999rem) {
+    .sheet { max-width: 44rem; }
+  }
+  @media (max-width: 38rem) {
+    .imprint a { width: 100%; }
+    .imprint .proof { font-size: .65rem; }
+    .imprint { gap: .8rem .5rem; }
+    .prose > :global(p:first-of-type) { font-size: 1.14rem; }
+  }
+  @media (min-width: 44rem) {
+    .related > div { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  }
+  @media (min-width: 64rem) {
+    .spread {
+      display: grid;
+      grid-template-columns: minmax(0, 62%) minmax(0, 1fr);
+      column-gap: clamp(3rem, 6vw, 6rem);
     }
+    .plate { margin: 0; max-width: 98%; }
+    .imprint { gap: 2rem; }
+    .return, .brief { display: none; }
+    .signature { width: 62%; }
+    aside { display: block; }
+    .margin {
+      position: sticky;
+      top: calc(var(--nav-height, 4.75rem) + 2rem);
+      border-left: 1px solid var(--c-line);
+      padding-left: 1.5rem;
+      color: var(--c-ink-soft);
+      max-width: 20rem;
+    }
+    .chapters {
+      max-height: calc(100dvh - var(--nav-height, 4.75rem) - 7rem);
+      overflow-y: auto;
+      margin-bottom: .8rem;
+      padding: 4px;
+    }
+    .margin > a { margin-left: 4px; }
+  }
+  @media (min-width: 82rem) and (max-width: 99rem) {
+    .prose :global(.note) {
+      float: none;
+      width: auto;
+      margin: 2rem 0;
+      padding-inline: 1.4rem 0;
+      border-right: 0;
+      border-left: 1px solid var(--c-ember);
+      text-align: left;
+    }
+  }
+  @media print {
+    .reading-rule, aside, .brief, .afterword, .return { display: none; }
+    .sheet { width: auto; padding-top: 0; }
+    .spread { display: block; }
+    .prose :global(pre) { white-space: pre-wrap; }
+    .prose :global(h2) { break-after: avoid; }
+    .plate { width: 13rem; transform: none; box-shadow: none; margin-block: 1rem; }
   }
 </style>
 
 <script>
-  const setupPost = () => {
-    // Scroll-driven animation yoksa ilerleme çubuğunu elle sür.
-    const fill = document.getElementById("reading-fill");
-    if (fill && !CSS.supports("animation-timeline: scroll()")) {
-      let frame = 0;
-      const update = () => {
-        frame = 0;
-        const max = document.documentElement.scrollHeight - window.innerHeight;
-        fill.style.width = `${max > 0 ? Math.min(1, window.scrollY / max) * 100 : 0}%`;
-      };
-      const onScroll = () => {
-        if (!frame) frame = requestAnimationFrame(update);
-      };
-      update();
-      window.addEventListener("scroll", onScroll, { passive: true });
-      window.addEventListener("resize", onScroll, { passive: true });
+  // Okuma çizgisi öneri kartlarını değil, yalnızca yazıyı ölçer.
+  function setupReading() {
+    const text = document.getElementById("metin");
+    const rule = document.querySelector<HTMLElement>(".reading-rule");
+    if (!text || !rule) return;
+    const chapters = document.querySelector<HTMLElement>(".chapters");
+    const links = [...document.querySelectorAll<HTMLAnchorElement>(".chapters [data-section]")];
+    const titles = links.map((link) => document.getElementById(link.dataset.section!));
+    let active = -1;
+    let frame = 0;
+    function update() {
+      frame = 0;
+      const end = text!.getBoundingClientRect().bottom + window.scrollY - window.innerHeight;
+      const progress = Math.min(1, Math.max(0, window.scrollY / Math.max(1, end)));
+      rule!.style.transform = `scaleX(${progress})`;
+      if (!chapters?.clientHeight) return;
+      let current = -1;
+      for (let i = 0; i < titles.length; i++) {
+        if ((titles[i]?.getBoundingClientRect().top ?? Infinity) > 135) break;
+        current = i;
+      }
+      if (active === current) return;
+      links[active]?.removeAttribute("aria-current");
+      active = current;
+      const link = links[active];
+      if (!link) return;
+      link.setAttribute("aria-current", "location");
+      const offset = link.getBoundingClientRect().top - chapters.getBoundingClientRect().top;
+      if (offset < 0 || offset + link.offsetHeight > chapters.clientHeight) {
+        chapters.scrollTop += offset - chapters.clientHeight / 2;
+      }
     }
-
-    // İçindekiler: okunan başlığı işaretle
-    const links = [...document.querySelectorAll<HTMLAnchorElement>(".toc-link")];
-    if (!links.length) return;
-
-    const headings = links
-      .map((link) => document.getElementById(link.dataset.toc ?? ""))
-      .filter((el): el is HTMLElement => Boolean(el));
-
-    const io = new IntersectionObserver(
-      (entries) => {
-        for (const entry of entries) {
-          if (!entry.isIntersecting) continue;
-          links.forEach((link) =>
-            link.setAttribute("aria-current", String(link.dataset.toc === entry.target.id)),
-          );
-        }
-      },
-      { rootMargin: "-15% 0px -70% 0px" },
-    );
-
-    headings.forEach((heading) => io.observe(heading));
-  };
-
-  setupPost();
-  document.addEventListener("astro:page-load", setupPost);
+    const request = () => { if (!frame) frame = requestAnimationFrame(update); };
+    const observer = new ResizeObserver(request);
+    observer.observe(text);
+    const controller = new AbortController();
+    const { signal } = controller;
+    window.addEventListener("scroll", request, { passive: true, signal });
+    window.addEventListener("resize", request, { signal });
+    document.addEventListener("astro:before-swap", () => {
+      observer.disconnect();
+      controller.abort();
+      cancelAnimationFrame(frame);
+    }, { once: true });
+    request();
+  }
+  document.addEventListener("astro:page-load", setupReading);
 </script>
