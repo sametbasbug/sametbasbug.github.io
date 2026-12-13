@@ -197,7 +197,7 @@ for (const post of posts) {
     @supports (animation-timeline: view()) {
       .stamp {
         animation: file-in linear both;
-        animation-timeline: view();
+        animation-timeline: var(--defter-scroll-view, view());
         animation-range: entry 0% entry 90%;
       }
       @keyframes file-in {

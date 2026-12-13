@@ -391,12 +391,12 @@ const number = (i: number) => String(i + 1).padStart(2, "0");
     @supports (animation-timeline: view()) {
       .volume {
         animation: bind linear both;
-        animation-timeline: view();
+        animation-timeline: var(--defter-scroll-view, view());
         animation-range: entry 0% entry 63%;
       }
       .proofs {
         animation: stack linear both;
-        animation-timeline: view();
+        animation-timeline: var(--defter-scroll-view, view());
         animation-range: entry 0% entry 86%;
       }
       @keyframes stack {
@@ -405,7 +405,7 @@ const number = (i: number) => String(i + 1).padStart(2, "0");
       }
       .engraving {
         animation: emboss linear both;
-        animation-timeline: view();
+        animation-timeline: var(--defter-scroll-view, view());
         animation-range: entry 0% entry 77%;
       }
       @keyframes bind {

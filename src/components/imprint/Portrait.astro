@@ -55,7 +55,7 @@ const symbols: Record<string, string> = {
     @supports (animation-timeline: view()) {
       .seal {
         animation: print-seal linear both;
-        animation-timeline: view();
+        animation-timeline: var(--defter-scroll-view, view());
         animation-range: entry 0% entry 100%;
       }
     }
