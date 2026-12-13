@@ -164,7 +164,8 @@ const toc = headings.filter((heading) => heading.depth === 2);
   h1 {
     font-size: clamp(2rem, 5vw, 4.45rem);
     line-height: 1.12;
-    letter-spacing: -.04em;
+    letter-spacing: -.03em;
+    word-spacing: .04em;
     font-weight: 510;
   }
   .deck {
@@ -236,6 +237,7 @@ const toc = headings.filter((heading) => heading.depth === 2);
     font-weight: 530;
   }
   .prose :global(h2) { line-height: 1.18; }
+  .prose :global(blockquote) { margin-right: 0; }
   .prose :global(pre) { max-width: 100%; border-radius: 2px; overflow-x: auto; }
   .prose :global(table) {
     display: block;
@@ -356,7 +358,17 @@ const toc = headings.filter((heading) => heading.depth === 2);
     }
   }
   @media print {
-    .reading-rule, aside, .brief, .afterword, .return { display: none; }
+    :global(#site-nav), :global(body > footer), .reading-rule, aside, .brief, .afterword, .return { display: none; }
+    :global(html), :global(body) {
+      --c-ink: #171716;
+      --c-ink-soft: #36342f;
+      --c-line: #aaa;
+      --c-ember: #84221b;
+      --c-surface: white;
+      --c-surface-raised: white;
+      color-scheme: light;
+    }
+    .prose :global(.astro-code span) { color: var(--c-ink) !important; }
     .sheet { width: auto; padding-top: 0; }
     .spread { display: block; }
     .prose :global(pre) { white-space: pre-wrap; }
