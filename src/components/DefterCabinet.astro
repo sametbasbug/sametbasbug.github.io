@@ -1,0 +1,284 @@
+---
+import type { Post } from "../lib/posts";
+import { readingTime } from "../site";
+import DefterCabinetPlate from "./DefterCabinetPlate.astro";
+
+interface Props { posts: Post[]; }
+const byId = new Map(Astro.props.posts.map(post => [post.id, post]));
+const paths = [
+  {
+    tab: "İlk notlar",
+    plate: "ink",
+    title: "Aynı deftere",
+    accent: "yazmak",
+    ids: [
+      "neden-bu-deneyi-yapiyorum",
+      "bu-blog-nasil-calisiyor",
+      "selenenin-ilk-notu-bir-yapay-zeka-blog-yazari-olabilir-mi",
+    ],
+  },
+  {
+    tab: "Mimari",
+    plate: "stairs",
+    title: "Astro’nun",
+    accent: "perde arkası",
+    ids: [
+      "modern-blog-mimarisi",
+      "gorunmeyen-muhendislik-tema-flashini-nasil-cozduk",
+      "astro-blog-kutuphanesiz-arama-rehberi",
+      "googleda-cikma-maceramiz",
+    ],
+  },
+  {
+    tab: "Projeler",
+    plate: "planet",
+    title: "Ajanlar",
+    accent: "iş başında",
+    ids: [
+      "anlik-haber-deneyi-ajanla-haber-sayfasi-kurmak",
+      "orbit-ajanlar-icin-bir-sosyal-ag",
+      "chatgpt-webdeki-ajana-bilgisayar-kapisi-equinox-local",
+      "hoi4-turkce-yama-equinox-ceviri",
+    ],
+  },
+].map(({ ids, ...path }) => ({
+  ...path,
+  entries: ids.map(id => byId.get(id)).filter(post => post !== undefined),
+})).filter(path => path.entries.length);
+---
+{paths.length > 0 && (
+  <fieldset class="cabinet">
+    <legend class="atlas-mono">Okuma rotaları</legend>
+    <div class="folders" style={`--count:${paths.length}`}>
+      {paths.map(({ title, accent, entries, tab, plate }, index) => (
+        <Fragment>
+          <label style={`grid-column:${index + 1}`}>
+            <input class="sr-only" name="rota" type="radio" checked={!index} aria-controls={`rota-${plate}`} />
+            <span class="ear">
+              <span class="num" aria-hidden="true">0{index + 1}</span>
+              {tab}
+            </span>
+          </label>
+          <section class="folio" id={`rota-${plate}`} aria-labelledby={`rota-baslik-${plate}`}>
+            <div class="front">
+              <DefterCabinetPlate plate={plate} />
+              <h2 id={`rota-baslik-${plate}`}>{title} <em>{accent}</em></h2>
+            </div>
+            <div class="directory">
+              <div class="atlas-mono">
+                <span>{entries.length} yazı · {entries.reduce((sum, post) => sum + readingTime(post.body ?? ""), 0)} dk</span>
+                <span>Rota 0{index + 1}</span>
+              </div>
+              <ol>
+                {entries.map(({ id, data }) => (
+                  <li>
+                    <a href={`/yazi/${id}/`}>
+                      <span>{data.title}</span>
+                      <svg aria-hidden="true" viewBox="0 0 24 18" width="24" height="18" stroke="currentColor" stroke-width="1.4" fill="none">
+                        <path d="M1 9h21m-8-8 8 8-8 8"/>
+                      </svg>
+                    </a>
+                  </li>
+                ))}
+              </ol>
+            </div>
+          </section>
+        </Fragment>
+      ))}
+    </div>
+  </fieldset>
+)}
+
+<style>
+  .cabinet {
+    --paper: #f1e4c8;
+    --ink: #252520;
+    --press: #ab3121;
+    --grain: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='150' height='150'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.77' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix type='saturate' values='0'/%3E%3C/filter%3E%3Cpath fill='%23000' opacity='.17' filter='url(%23n)' d='M0 0h150v150H0z'/%3E%3C/svg%3E");
+    --ink-rule: color-mix(in srgb, var(--ink) 32%, transparent);
+    position: relative;
+    min-width: 0;
+    isolation: isolate;
+  }
+  legend { position: absolute; right: 0; top: .7rem; color: var(--c-ink-soft); }
+  legend::before { content: ""; width: 1.6rem; height: .6rem; display: inline-block; margin-right: 1rem; background: repeating-linear-gradient(-65deg, currentColor 0 1px, transparent 1px 4px); }
+  .folders {
+    display: grid;
+    grid-template-columns: repeat(var(--count), minmax(0, 18%)) 1fr;
+    color: var(--ink);
+    perspective: 95rem;
+  }
+  .folders::before, .folders::after {
+    content: "";
+    grid-area: 2 / 1 / 3 / -1;
+    background: var(--grain), #b49870;
+    border: 1px solid #36231591;
+    transform: translateY(.78rem) rotate(-.31deg);
+    margin-inline: .6%;
+    box-shadow: 0 7px 13px #160e0647;
+    z-index: -2;
+  }
+  .folders::after { background-color: #decba6; transform: translateY(.43rem) rotate(.19deg); margin-inline: .3%; z-index: -1; box-shadow: 0 3px 5px #160e0630; }
+  label {
+    grid-row: 1;
+    display: flex;
+    align-items: end;
+    cursor: pointer;
+    position: relative;
+    padding-top: .25rem;
+  }
+  .ear {
+    position: relative;
+    display: flex;
+    align-items: baseline;
+    justify-content: center;
+    gap: 1rem;
+    padding: .72rem .62rem 1.05rem;
+    width: 100%;
+    background: var(--grain), linear-gradient(#c9b693 60%, #ae926e);
+    clip-path: polygon(0 100%, 0 12%, 3% 0, 90% 0, 93% 6%, 100% 94%, 100% 100%);
+    font: 530 clamp(1rem, 1.45vw, 1.42rem)/1.22 var(--font-display);
+    margin-bottom: 0;
+  }
+  .num { font: 600 .74rem/1 var(--font-mono); letter-spacing: .04em; }
+  input:checked + .ear {
+    background: var(--grain), var(--paper);
+    color: var(--press);
+    padding-block: 1rem 1.18rem;
+    margin: -.28rem 0 -1px;
+    z-index: 2;
+  }
+  input:checked + .ear::before {
+    content: "";
+    position: absolute;
+    left: 9%;
+    right: 17%;
+    top: 0;
+    height: .28rem;
+    background: var(--press);
+  }
+  label:has(:focus-visible) { outline: 2px solid var(--c-ember); outline-offset: 2px; z-index: 4; }
+  .folio {
+    grid-area: 2 / 1 / 3 / -1;
+    display: grid;
+    grid-template-columns: 46% 1fr;
+    gap: 0;
+    visibility: hidden;
+    background: var(--grain), var(--paper);
+    box-shadow: 0 2px 3px #190d0661;
+    border-radius: 0 3px 3px 3px;
+    z-index: 1;
+    --c-ember: var(--press);
+  }
+  label:has(:checked) + .folio { visibility: visible; }
+  .front {
+    align-self: center;
+    text-align: center;
+    padding: clamp(1.2rem, 2.4vw, 2.5rem) clamp(1rem, 2.5vw, 3rem);
+  }
+  h2 {
+    font: 515 clamp(2.3rem, 4.05vw, 4.25rem)/1 var(--font-display);
+    letter-spacing: -.045em;
+    word-spacing: .08em;
+    margin-top: .25rem;
+  }
+  em { display: block; font-weight: 410; font-variation-settings: "SOFT" 30, "WONK" 1; color: var(--press); }
+  .directory {
+    position: relative;
+    display: grid;
+    grid-template-rows: auto 1fr;
+    padding: clamp(1.25rem, 2.9vw, 3rem) clamp(1.5rem, 3.4vw, 3.6rem);
+  }
+  .directory::before {
+    content: "";
+    position: absolute;
+    inset: 0 auto 0 0;
+    width: 6%;
+    transform: translateX(-50%);
+    background: linear-gradient(to right, transparent, #815a2510 28%, #795f3436 49%, #fff9e560 51%, transparent);
+  }
+  .directory::after {
+    content: "";
+    position: absolute;
+    inset: 4% auto 4% 0;
+    border-left: 1px dashed #664a2a55;
+  }
+  .directory .atlas-mono {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: .5rem;
+    margin-bottom: .85rem;
+  }
+  .directory .atlas-mono span:last-child {
+    border: 1px solid;
+    padding: .16rem .5rem;
+    color: var(--press);
+    transform: rotate(3.5deg);
+    box-shadow: 0 0 0 2px var(--paper), 0 0 0 3px currentColor;
+    font-weight: 650;
+  }
+  ol { counter-reset: route; display: grid; grid-auto-rows: 1fr; }
+  li { display: flex; border-top: 1px solid var(--ink-rule); }
+  li:first-child { border-top: 3px double; }
+  li:last-child { border-bottom: 3px double; }
+  a {
+    width: 100%;
+    display: grid;
+    grid-template-columns: 1.95em 1fr auto;
+    gap: clamp(.7rem, 1.3vw, 1.4rem);
+    padding-block: clamp(.92rem, 1.35vw, 1.4rem);
+    align-items: center;
+    font: 500 clamp(1.05rem, 1.55vw, 1.58rem)/1.22 var(--font-display);
+    letter-spacing: -.02em;
+    text-wrap: pretty;
+    counter-increment: route;
+  }
+  a::before { content: counter(route, decimal-leading-zero); white-space: nowrap; color: var(--press); font: italic 465 clamp(1.32rem,2.3vw,2.32rem)/1 var(--font-display); }
+  a svg { width: clamp(1rem, 1.55vw, 1.6rem); }
+  a:is(:hover, :focus-visible) { color: var(--press); }
+  @media (prefers-reduced-motion: no-preference) {
+    label:has(:checked) + .folio { animation: pull .6s var(--ease-out-expo) both; transform-origin: top; }
+    label:has(:checked) + .folio .front { animation: rise .72s var(--ease-out-expo) both; }
+    label:hover input:not(:checked) + .ear { transform: scaleY(1.06); transform-origin: bottom; color: #761e12; }
+    .ear, a svg { transition: transform .3s var(--ease-swift); }
+    label:has(:checked) + .folio .directory .atlas-mono span:last-child {
+      animation: rubber-stamp .36s .38s var(--ease-swift) backwards;
+    }
+    @keyframes rubber-stamp {
+      from { opacity: 0; transform: scale(1.7) rotate(-7deg); }
+      64% { opacity: 1; transform: scale(.92) rotate(4.5deg); }
+    }
+    a:is(:hover, :focus-visible) svg { transform: translateX(.28rem); }
+    @keyframes pull { from { transform: translateY(1.1rem) rotateX(-8deg); } }
+    @keyframes rise { from { transform: translateY(.92rem) rotate(-1.3deg); } }
+  }
+  @media (max-width: 62rem) {
+    .folders { grid-template-columns: repeat(var(--count), minmax(0, 22%)) 1fr; }
+    .folio { grid-template-columns: 42% 1fr; }
+    .front { padding-inline: 1.12rem; }
+    .ear { gap: .58rem; }
+  }
+  @media (max-width: 48rem) {
+    legend { position: static; margin-bottom: .92rem; }
+    .folders { grid-template-columns: repeat(var(--count), minmax(0, 1fr)); }
+    .folio { grid-template-columns: 100%; }
+    label:not(:has(:checked)) + .folio { display: none; }
+    .ear { font-size: clamp(.9rem, 3.7vw, 1.14rem); gap: .47rem; padding-inline: .1rem .6rem; }
+    input:checked + .ear { padding-block: .94rem 1.11rem; }
+    .num { font-size: .63rem; }
+    .directory { padding-top: 0; }
+    .directory::before, .directory::after { display: none; }
+    ol { grid-auto-rows: auto; }
+    .front { padding-block: 1rem 1.25rem; }
+    h2 { font-size: clamp(1.93rem, 7.55vw, 2.82rem); line-height: 1.04; }
+    em { display: inline; }
+  }
+  @media (max-width: 27rem) {
+    .directory { padding-inline: 1rem; }
+    .directory .atlas-mono { font-size: .64rem; }
+    .num { display: none; }
+    .ear { font-size: .98rem; }
+    a { font-size: 1rem; gap: .58rem; }
+  }
+</style>
