@@ -222,6 +222,7 @@ const number = (i: number) => String(i + 1).padStart(2, "0");
   .volume {
     position: relative;
     display: grid;
+    grid-template-columns: minmax(0, 1fr);
     gap: 2rem;
     padding: clamp(.38rem, .7vw, .68rem);
     padding-bottom: clamp(.6rem, 1.2vw, 1.25rem);
@@ -366,7 +367,7 @@ const number = (i: number) => String(i + 1).padStart(2, "0");
     [data-bound] fieldset { padding-inline: 2%; width: 100%; min-width: auto; }
     label { flex: 1; }
     label span { padding-inline: .18rem; gap: .53em; }
-    .folio-link { grid-template-columns: 1fr; grid-template-rows: auto 1fr; }
+    .folio-link { grid-template-columns: minmax(0, 1fr); grid-template-rows: auto 1fr; }
     .etching { padding-bottom: 0; border: none; background-image: linear-gradient(180deg,#8a600d14,transparent 30%); }
     .etching .margin { display: none; }
     .engraving { width: min(87%, 18rem); margin: -.75rem auto 0; padding: 0; }
@@ -383,6 +384,7 @@ const number = (i: number) => String(i + 1).padStart(2, "0");
     li p span { margin-inline: .2em; }
     li a { gap: .75rem; }
     .all { width: fit-content; }
+    .volume { --rise-angle: 0deg; }
   }
   @media (prefers-reduced-motion: no-preference) {
     .proof, .bottomline span span, .arrow { transition: transform .58s var(--ease-out-expo); }
@@ -409,7 +411,7 @@ const number = (i: number) => String(i + 1).padStart(2, "0");
         animation-range: entry 0% entry 77%;
       }
       @keyframes bind {
-        from { transform: perspective(1800px) rotateX(11deg) rotateZ(-2deg) scale(.935); }
+        from { transform: perspective(1800px) rotateX(11deg) rotateZ(var(--rise-angle, -2deg)) scale(.935); }
         to { transform: none; }
       }
       @keyframes emboss {
