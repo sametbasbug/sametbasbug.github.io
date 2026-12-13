@@ -1,0 +1,64 @@
+---
+const ripples = Array.from({ length: 50 }, (_, k) => {
+  const n = k * 11 % 17;
+  const y = Math.round(400 + k * 3.5 + k * k * .023);
+  const x = 707 + Math.round(18 * Math.sin(k / 3)) - n;
+  return `M${x-30} ${y}l${54+n*2} -1l${-42-n} 3Z`;
+}).join("");
+---
+<svg viewBox="0 0 1400 730" aria-hidden="true" focusable="false">
+  <defs>
+    <path id="pp-lake" d="M306 431L613 396L823 396L1132 445L953 497Q807 534 700 642Q594 536 403 496Z"/>
+    <clipPath id="pp-banks"><use href="#pp-lake"/></clipPath>
+    <pattern id="pp-current" patternUnits="userSpaceOnUse" width="167" height="22">
+      <path d="M24 4H144M0 9H103M115 9H167M1 14H30M33 14H90M73 19H167M19 20H55" stroke="#21362f" stroke-width="1.4"/>
+    </pattern>
+    <linearGradient id="pp-lake-bed" x2="0" y2="1">
+      <stop stop-color="#657b6c"/><stop offset=".46" stop-color="#9dbaa6"/><stop offset="1" stop-color="#fce5b1"/>
+    </linearGradient>
+    <path id="pp-pine" d="M0-100L-5-73L-2-75L-11-63L-5-64L-16-50L-8-52L-17-36L-9-40L-22-26L-13-29L-25-12L-12-16L-18-10L-3-15V0H3V-15L19-8L13-16L26-11L11-31L21-27L9-43L16-38L8-56L14-52L6-64L10-60L3-76L6-73Z"/>
+    <g id="pp-grove">
+      <use href="#pp-pine" transform="scale(.64 .86)"/>
+      <use href="#pp-pine" transform="translate(14 6) scale(.83 .62)"/>
+      <use href="#pp-pine" transform="translate(32 7) scale(.77 1.09)"/>
+      <use href="#pp-pine" transform="translate(55 10) scale(.83 .8)"/>
+      <use href="#pp-pine" transform="translate(76 20) scale(.78 .57)"/>
+    </g>
+    <g id="pp-timber">
+      <use href="#pp-grove" transform="translate(258 344) scale(.81 .73)"/>
+      <use href="#pp-grove" transform="translate(325 363) scale(.66 .73)"/>
+      <use href="#pp-grove" transform="translate(371 351) scale(.67 .59)"/>
+      <use href="#pp-grove" transform="translate(403 361) scale(.36 .34)"/>
+      <use href="#pp-grove" transform="translate(447 384) scale(.87 .58)"/>
+      <use href="#pp-grove" transform="translate(512 399) scale(.53 .49)"/>
+      <use href="#pp-grove" transform="translate(557 396) scale(.38 .35)"/>
+      <use href="#pp-grove" transform="translate(590 401) scale(.47 .31)"/>
+      <use href="#pp-grove" transform="translate(622 399) scale(.32 .21)"/>
+      <use href="#pp-grove" transform="translate(653 401) scale(.26 .17)"/>
+    </g>
+    <g id="pp-shore">
+      <path d="M210 399L246 308L258 316L307 303L351 333L397 331L486 373L539 380L559 373L618 392L677 396L619 405L646 411L587 417L614 420L473 429L498 436L410 442Z" fill="#40645a" stroke="#202e25" stroke-width="2"/>
+      <use href="#pp-timber" fill="#40645a"/>
+      <path d="M215 393L257 326L319 328L428 389L421 383L523 395L499 398L576 407L546 409L631 411L508 422L562 428L466 436L482 449H247Z" fill="url(#pp-scree)" opacity=".73"/>
+      <path d="M221 407L279 365L310 371L355 365L418 389L517 408L438 407L472 418L549 429L515 435L586 440L467 455L505 462L369 463Z" fill="#263b32"/>
+      <use href="#pp-timber" transform="translate(58 18) scale(.84 1.04)" fill="#263b32"/>
+    </g>
+  </defs>
+  <use href="#pp-lake" fill="url(#pp-lake-bed)"/>
+  <g clip-path="url(#pp-banks)">
+    <use href="#pp-lake" fill="url(#pp-current)"/>
+    <path d={ripples} fill="#ffd295" stroke="#fce1ad" stroke-width="2"/>
+    <path d={ripples} fill="#db3b22"/>
+    <path d="M701 404V630" fill="none" stroke="#593c2a" stroke-width="3" opacity=".38"/>
+    <path d="M402 441L633 477L601 480L681 498L561 489L610 509L458 493ZM859 459L775 482L817 480L736 519L911 488L839 491L982 450Z" fill="#f8e1b7"/>
+  </g>
+  <use href="#pp-shore"/>
+  <use href="#pp-shore" transform="translate(1398 -44) scale(-1 1.11)"/>
+  <!-- Bir kesik karton yelken, iki ayrı gölge. -->
+  <path d="M751 483H795L783 494H760ZM768 450L749 478H768Z" fill="#202320"/>
+  <path d="M771 443V480H794Z" fill="#fff6db" stroke="#34271e" stroke-width="2"/>
+  <path d="M759 498H786M766 502H780" fill="none" stroke="#273e34" stroke-width="2"/>
+</svg>
+<style>
+  svg { width: 100%; height: 100%; overflow: visible; }
+</style>
