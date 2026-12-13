@@ -1,0 +1,82 @@
+---
+/** Kapağın açık defter amblemi, iç sayfalarda bir matbaa klişesi gibi büyür. */
+interface Props {
+  letter?: boolean;
+}
+const { letter = false } = Astro.props;
+const leaves = Array.from({ length: 10 }, (_, i) => i);
+---
+<svg viewBox="0 0 272 178" fill="none" stroke="currentColor" aria-hidden="true" focusable="false">
+  <g class="horizon">
+    <circle cx="136" cy="89" r="79" stroke-dasharray="1 4" />
+    <path d="M25 89h222M136 4v170" opacity=".35" stroke-dasharray="2 4" />
+    <path d="M7 89h14m-7-7v14m237-7h14m-7-7v14" />
+  </g>
+  {!letter && <g class="sun">
+    <circle cx="136" cy="58" r="24" fill="currentColor" stroke="none" />
+    <circle cx="136" cy="58" r="29" stroke-dasharray="1 3" />
+  </g>}
+  {
+    letter ? (
+      <g stroke-width="1.6" stroke-linejoin="round">
+        <path d="M52 76 136 28l84 48v68H52Z" fill="var(--c-surface)" />
+        <g class="letter" transform="rotate(-6 136 90)">
+          <path d="M78 38h116v87H78z" fill="var(--c-surface)" />
+          <path d="M93 53h36" stroke="var(--c-ember)" stroke-width="4" />
+          <path d="M93 69h85M93 77h64M93 85h79" />
+        </g>
+        <path d="M52 76 136 119l84-43v68H52Z" fill="var(--c-surface)" />
+        {leaves.map(i => (
+          <path d={`M54 ${83+6*i}h${7+6*i}M218 ${83+6*i}h${-7-6*i}`} stroke-width=".65" />
+        ))}
+        <path d="m52 144 84-47 84 47Z" fill="var(--c-surface)" />
+        <circle cx="136" cy="109" r="12" fill="var(--c-ember)" stroke="none" />
+        <path d="M130 109h12m-6-6v12" stroke="var(--c-surface)" />
+      </g>
+    ) : (
+      <g stroke-linejoin="round">
+        <path d="M35 139q55-7 101 20 46-27 101-20" stroke-width="4" />
+        {[false, true].map(mirror => (
+          <g transform={mirror ? "translate(272 0) scale(-1 1)" : undefined}>
+            <path d="M136 146Q104 78 68 46L34 127q67-4 102 19Z" fill="var(--c-surface)" stroke="none" />
+            {leaves.map(i => (
+              <path class="leaf" style={`--i:${i}`}
+                d={`M136 149Q${95+i*3} ${122-i*7} ${34+i*3} ${129-i*7}l0 -15`}
+                stroke-width={i === 9 ? "2.5" : "1.25"} />
+            ))}
+          </g>
+        ))}
+        <path d="M136 147V95" stroke="var(--c-ember)" stroke-width="3" />
+      </g>
+    )
+  }
+</svg>
+
+<style>
+  svg { width: 100%; height: auto; }
+  .horizon { color: var(--c-ink-soft); }
+  .sun { color: var(--c-ember); }
+  @media (prefers-reduced-motion: no-preference) {
+    .leaf {
+      transform-origin: 136px 149px;
+      animation: open-leaf 1.2s var(--ease-out-expo) both;
+      transition: rotate .7s var(--ease-out-expo);
+    }
+    .sun {
+      animation: sunrise 1.5s var(--ease-out-expo) both;
+      transition: translate .7s var(--ease-out-expo);
+    }
+    .letter { transition: translate .6s var(--ease-out-expo); }
+    svg:hover .letter { translate: 0 -14px; }
+    svg:hover .sun { translate: 0 -9px; }
+    svg:hover .leaf { rotate: calc(var(--i) * 1deg); }
+  }
+  @keyframes open-leaf {
+    from { transform: rotate(calc(var(--i) * -4deg)); }
+    to { transform: rotate(0deg); }
+  }
+  @keyframes sunrise {
+    from { transform: translateY(40px); opacity: 0; }
+    to { transform: translateY(0); opacity: 1; }
+  }
+</style>
