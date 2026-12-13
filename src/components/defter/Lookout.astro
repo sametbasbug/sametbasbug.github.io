@@ -1,0 +1,65 @@
+---
+interface Props { tower?: boolean; }
+const { tower = false } = Astro.props;
+---
+<svg viewBox="0 0 1400 730" aria-hidden="true" focusable="false">
+  {tower && (
+    <defs>
+      <g id="pp-ledge">
+        <path d="M147 478L207 394L282 354L411 419L508 453L475 459L559 479L525 484L586 514L551 515L645 563L594 558L677 612Q466 472 147 478Z" fill="#1b2521"/>
+        <path d="M174 463L267 390L331 398L437 453L408 454L465 475L399 469L457 495L381 474L411 490L309 464Z" fill="url(#pp-shear)"/>
+        <path d="M210 438L309 423L338 436L293 435L432 478L383 470L470 511L278 464L234 477L261 463L188 468Z" fill="#1b2521"/>
+        <path d="M153 478L174 471L344 478L299 462L412 484L378 482L434 501L409 487L496 516L483 507L558 540L563 534L610 560L665 602L553 555L569 555L498 525L442 510L367 492L292 483L304 490L219 481Z" fill="#27342c"/>
+        <path d="M278 470L346 474L409 495L310 481ZM424 488L518 516L524 525ZM524 497L626 561L542 517L554 531Z" fill="#ecd7ab"/>
+        <use href="#pp-grove" transform="translate(266 395) scale(.8 .85)"/>
+        <use href="#pp-grove" transform="translate(376 450) scale(.76 .86)"/>
+        <use href="#pp-grove" transform="translate(437 457) scale(.52 .56)"/>
+        <use href="#pp-grove" transform="translate(473 458) scale(.42 .56)"/>
+        <use href="#pp-grove" transform="translate(485 491) scale(.76 .68)"/>
+        <use href="#pp-grove" transform="translate(532 520) scale(.63 .58)"/>
+        <use href="#pp-grove" transform="translate(576 536) scale(.35 .41)"/>
+        <use href="#pp-grove" transform="translate(599 551) scale(.38 .29)"/>
+      </g>
+    </defs>
+  )}
+  <g transform={tower ? undefined : "translate(1400 0) scale(-1 1)"} fill="#1b2521">
+    <use href="#pp-ledge"/>
+    {!tower && (
+      <g>
+        <use href="#pp-grove" transform="translate(304 402) scale(1.8 1.79)"/>
+        <use href="#pp-pine" transform="translate(264 391) scale(1.68 1.41)"/>
+        <use href="#pp-grove" transform="translate(363 439) scale(.89 1.4)"/>
+        <path d="M323 333L356 286L343 302L355 276L345 280L363 243L369 221L357 278L362 279L346 316L353 311ZM244 346L269 286L259 300L269 263L264 307L269 303Z" fill="#8e9774"/>
+      </g>
+    )}
+    {tower && (
+      <g stroke="#1f221c" stroke-linejoin="round" stroke-width="3">
+        <path d="M281 382V324L373 315L414 367V418Z" fill="#fce8b6"/>
+        <path d="M273 330L305 281H377L407 319L331 330Z" fill="#b7271b"/>
+        <path d="M293 326L311 281M324 284L312 324M334 323L342 282M366 282L354 321" fill="none"/>
+        <path d="M370 220V129" fill="none"/>
+        <path d="M371 136C394 129 414 152 452 134L436 157L444 165C399 171 398 145 371 152Z" fill="#ee4228"/>
+        <path d="M369 131L420 242L316 242Z" fill="#d13924"/>
+        <path d="M369 143L388 223L413 235L365 228Z"/>
+        <path d="M329 230H409V282H329Z" fill="#f9cf7b"/>
+        <path d="M331 242H407M344 228V278M360 231V273M378 229V276M393 232V276" fill="none" stroke-width="5"/>
+        <path d="M336 268H406L416 394L372 413L322 393Z" fill="#f4e0ae"/>
+        <path d="M372 272L406 270L415 400L372 415Z" fill="#8b3926"/>
+        <path d="M323 396L327 350L371 364L373 413Z" fill="#dc3e2b"/>
+        <path d="M330 289L373 300L372 325L329 317Z" fill="#d73525"/>
+        <path d="M315 223L371 216L424 223V232L369 226L315 232ZM313 260L370 271L425 260V270L370 284L313 270Z"/>
+        <path d="M314 262V246M425 264V246M315 249L370 258L425 249M371 259V273M313 270L333 291M426 271L407 293" fill="none"/>
+        <path d="M343 339Q348 327 353 340V351L343 348ZM345 388V372Q354 356 363 372V401ZM381 293L389 290V303L381 306Z"/>
+        <path d="M343 305L350 307V312L343 310ZM386 323L394 319V335L386 337Z" fill="#ffdb92"/>
+        <path d="M272 381L336 375L363 398L414 388L470 432L419 445L323 417Z"/>
+      </g>
+    )}
+    <use href="#pp-pine" transform="translate(228 441) scale(1.8 1.8)"/>
+    <use href="#pp-pine" transform="translate(184 474) scale(1.29 1.23)"/>
+    <use href="#pp-pine" transform="translate(276 445) scale(1.52 1.07)"/>
+    <path d="M219 314L227 291L223 317L229 310L209 347L215 347L196 371L209 345L202 351L224 311ZM168 410L180 395L178 401L184 368L169 402L175 400Z" fill="#8e9774"/>
+  </g>
+</svg>
+<style>
+  svg { width: 100%; height: 100%; overflow: visible; }
+</style>

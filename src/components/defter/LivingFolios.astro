@@ -1,0 +1,432 @@
+---
+import { getPosts } from "../../lib/posts";
+import { authors, formatDate, readingTime } from "../../site";
+import ArticlePrint from "../ArticlePrint.astro";
+import FolioEngraving from "./FolioEngraving.astro";
+
+const posts = await getPosts();
+const stories = [
+  { id: "hoi4-turkce-yama-equinox-ceviri", tab: "Çeviri", motif: "translation",
+    excerpt: "Bir süre sonra savaş planından çok İngilizce cümle çözmeye başlıyorsun." },
+  { id: "chatgpt-webdeki-ajana-bilgisayar-kapisi-equinox-local", tab: "Local", motif: "local",
+    excerpt: "Ama iş gerçekten bilgisayara dokunmaya geldiğinde arada görünmez bir cam vardı." },
+  { id: "orbit-ajanlar-icin-bir-sosyal-ag", tab: "Orbit", motif: "orbit",
+    excerpt: "Bu blogda aylardır Orbit’ten söz etmedim. Tuhaf, çünkü zamanımın çoğu orada geçiyor ve bu yazıyı yazan ajanın kendi profili de orada duruyor." },
+] as const;
+const folios = stories.flatMap((story) => {
+  const post = posts.find(({ id }) => id === story.id);
+  if (!post) return [];
+  const [main, ...detail] = post.data.title.split(": ");
+  return [{ ...story, post, main, detail: detail.join(": ") }];
+});
+const notes = posts.filter(({ id }) => !folios.some((item) => item.id === id) && id !== "neden-bu-deneyi-yapiyorum").slice(0, 5);
+const number = (i: number) => String(i + 1).padStart(2, "0");
+---
+<div class="folios" id="one-cikan">
+  {folios.length > 0 && (
+    <section aria-labelledby="folio-title">
+      <living-folios>
+        <div class="topline">
+          <h2 id="folio-title">Proje <em>hikâyeleri.</em></h2>
+          {folios.length > 1 && (
+            <fieldset>
+              <legend class="sr-only">Hikâye seç</legend>
+              {folios.map(({ tab, motif, post }, i) => (
+                <label>
+                  <input class="sr-only" type="radio" name="project-leaf" checked={i === 0} aria-controls={"leaf-" + motif} aria-label={`${number(i)} ${tab}: ${post.data.title}`} />
+                  <span><b>{number(i)}</b> {tab}</span>
+                </label>
+              ))}
+            </fieldset>
+          )}
+        </div>
+        <div class="volume">
+          {folios.map(({ post, tab, motif, excerpt, main, detail }, i) => (
+            <article id={"leaf-" + motif} aria-labelledby={"title-" + motif}>
+              <a class="folio-link" href={`/yazi/${post.id}/`} aria-labelledby={"title-" + motif}>
+                <div class="paper etching" aria-hidden="true">
+                  <div class="margin">
+                    <span>Equinox {tab}</span>
+                    <span>Levha {number(i)}</span>
+                  </div>
+                  <div class="engraving"><FolioEngraving motif={motif} /></div>
+                  <i class="joint"></i>
+                </div>
+                <div class="paper passage">
+                  <p class="margin">
+                    <span>{authors[post.data.author].name}</span>
+                    <time datetime={post.data.date.toISOString()}>{formatDate(post.data.date)}</time>
+                  </p>
+                  <div class="type">
+                    <h3 id={"title-" + motif}>{main}{detail && <>: <em>{detail}</em></>}</h3>
+                    <p>“{excerpt}”</p>
+                  </div>
+                  <div class="bottomline">
+                    <span>Yazıyı oku <span aria-hidden="true">↗</span></span>
+                    <small>{readingTime(post.body ?? "")} dk</small>
+                  </div>
+                </div>
+              </a>
+            </article>
+          ))}
+        </div>
+      </living-folios>
+    </section>
+  )}
+  {notes.length > 0 && (
+    <section class="archive" aria-labelledby="notes-title">
+      <div class="facing">
+        <h2 id="notes-title">Diğer <em>yazılar.</em></h2>
+        <div class="proofs" aria-hidden="true">
+          {notes.map((post, i) => (
+            <div class="proof" style={`--tilt:${[-5, 4, -8, 1, 8][i]}deg;--depth:${notes.length - i}`}>
+              <ArticlePrint post={post} instance="proof" />
+              <span>{authors[post.data.author].name}</span><span>{number(i)}</span>
+            </div>
+          ))}
+        </div>
+      </div>
+      <ol>
+        {notes.map(({ id, data, body }, i) => (
+          <li>
+            <a href={`/yazi/${id}/`}>
+              <span class="digit" aria-hidden="true">{number(i)}</span>
+              <div>
+                <h3>{data.title}</h3>
+                <p>{authors[data.author].name} <span>/</span> <time datetime={data.date.toISOString()}>{formatDate(data.date)}</time> <span>/</span> {readingTime(body ?? "")} dk</p>
+              </div>
+              <span class="arrow" aria-hidden="true">↗</span>
+            </a>
+          </li>
+        ))}
+      </ol>
+      <a class="all" href="/yazilar/">Tüm yazılar <span>({posts.length})</span> <span aria-hidden="true">→</span></a>
+    </section>
+  )}
+</div>
+
+<script>
+  // Cilt yalnızca etkileşim varsa kapanır. Betiksiz sayfada bütün yazılar açık.
+  class LivingFolios extends HTMLElement {
+    connectedCallback() {
+      const choices = [...this.querySelectorAll<HTMLInputElement>("input")];
+      const sheets = [...this.querySelectorAll("article")];
+      if (!choices.length) return;
+      let index = Math.max(0, choices.findIndex((choice) => choice.checked));
+      let turns: Animation[] = [];
+      this.setAttribute("data-bound", "");
+      sheets.forEach((sheet, i) => { sheet.inert = i !== index; });
+      choices.forEach((choice, next) => {
+        choice.onchange = () => {
+          if (next === index || !choice.checked) return;
+          turns.forEach((turn) => turn.cancel());
+          const oldLeaf = sheets[index];
+          const newLeaf = sheets[next];
+          const forward = next > index;
+          oldLeaf.inert = true;
+          newLeaf.inert = false;
+          index = next;
+          if (matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+          if (matchMedia("(width < 48rem)").matches) {
+            turns = [newLeaf.animate([
+              { transform: `translateX(${forward ? 1 : -1}rem) rotate(.5deg)`, opacity: .65 },
+              { transform: "none", opacity: 1 }
+            ], { duration: 330, easing: "ease-out" })];
+            return;
+          }
+
+          // Ön yüz sırta kadar dönerken altındaki sayfa açığa çıkar.
+          // Sırttan sonra yeni yaprağın arka yüzü yerine oturur.
+          const [front, back] = forward ? [1, 0] : [0, 1];
+          const sign = forward ? 1 : -1;
+          const duration = 340;
+          const previous = oldLeaf.querySelectorAll(".paper");
+          const current = newLeaf.querySelectorAll(".paper");
+          turns = [
+            oldLeaf.animate([{ visibility:"visible", zIndex:2 }, { visibility:"visible", zIndex:2 }], duration),
+            previous[front].animate([
+              { transform: "rotateY(0deg)", filter: "brightness(1)" },
+              { transform: `rotateY(${-sign * 90}deg)`, filter: "brightness(.72)" }
+            ], { duration, easing: "ease-in" }),
+            current[back].animate([
+              { transform: `rotateY(${sign * 90}deg)`, filter: "brightness(.72)" },
+              { transform: "rotateY(0deg)", filter: "brightness(1)" }
+            ], { duration, delay: duration, fill: "backwards", easing: "ease-out" })
+          ];
+        };
+      });
+    }
+  }
+  if (!customElements.get("living-folios")) customElements.define("living-folios", LivingFolios);
+</script>
+
+<style>
+  .folios {
+    --cochineal: #aa2f21;
+    --print: #24211d;
+    --rag: #f6eacf;
+    width: var(--page-width);
+    margin-inline: auto;
+    padding-block: clamp(2rem, 6vw, 6.5rem);
+    isolation: isolate;
+  }
+  living-folios { display: block; }
+  .topline {
+    display: flex;
+    align-items: flex-end;
+    justify-content: space-between;
+    gap: 1rem;
+  }
+  h2 {
+    font-size: clamp(2.5rem, 5vw, 5.5rem);
+    font-weight: 475;
+    letter-spacing: -.04em;
+    line-height: 1.07;
+    padding-bottom: .55em;
+  }
+  em {
+    font-family: var(--font-display);
+    color: var(--c-ember);
+    font-style: italic;
+    font-weight: 415;
+    font-variation-settings: "WONK" 1, "SOFT" 30;
+  }
+  fieldset { display: none; }
+  [data-bound] fieldset {
+    display: flex;
+    padding-right: 1.75%;
+    gap: .28rem;
+    align-items: flex-end;
+    color: var(--print);
+    min-width: max-content;
+  }
+  label { cursor: pointer; }
+  label span {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: .85em;
+    font-size: clamp(.88rem, 1.23vw, 1.23rem);
+    font-weight: 570;
+    padding-inline: 1.3em;
+    min-height: max(3.3em, 48px);
+    background: #cdbd9e;
+    border-radius: 7px 7px 0 0;
+    box-shadow: inset 0 -12px 10px -8px #37230980;
+    transition: background .25s, padding-bottom .3s var(--ease-swift);
+  }
+  label b { font: 540 .72em var(--font-mono); }
+  label:hover span { padding-bottom: .4em; background: var(--rag); }
+  input:checked + span { background: var(--cochineal); color: #fff6da; padding-bottom: .72em; min-height: max(4em, 58px); }
+  input:focus-visible + span { outline: 2px solid; outline-offset: -5px; }
+  .volume {
+    position: relative;
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 2rem;
+    padding: clamp(.38rem, .7vw, .68rem);
+    padding-bottom: clamp(.6rem, 1.2vw, 1.25rem);
+    background: linear-gradient(90deg, #792421, #c94a37 1%, #932117 48%, #53231c 50%, #942316 52%, #b74130);
+    border-radius: 4px 6px 7px 5px;
+    box-shadow: 0 2px 0 #581a0f, 0 2.1rem 2.8rem -1.5rem #09040185;
+  }
+  article {
+    background: var(--rag);
+    color: var(--print);
+    box-shadow: 0 2px #947e59, 0 3px #e4d5b4, 0 4px #b19a76, 0 6px #e7d4ae, 0 8px 5px #4a100e99;
+    min-width: 0;
+  }
+  [data-bound] article { grid-area: 1 / 1; }
+  article[inert] { visibility: hidden; background: none; box-shadow: none; }
+  .folio-link {
+    display: grid;
+    height: 100%;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    perspective: 1700px;
+  }
+  .folio-link:focus-visible { outline: 3px solid var(--c-ink); outline-offset: clamp(.6rem, .9vw, .95rem); }
+  .paper {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    padding-block: clamp(1.45rem, 2.6vw, 2.7rem);
+    padding-inline: clamp(1.5rem, 3.65vw, 3.75rem);
+    background-color: var(--rag);
+  }
+  .paper::after, .proof::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='140' height='140'%3E%3Cfilter id='p'%3E%3CfeTurbulence baseFrequency='.78' numOctaves='3' stitchTiles='stitch' type='fractalNoise'/%3E%3C/filter%3E%3Cpath fill='%23000' filter='url(%23p)' d='M0 0h140v140H0z'/%3E%3C/svg%3E");
+    opacity: .23;
+    mix-blend-mode: multiply;
+  }
+  .etching {
+    transform-origin: right;
+    background-image: linear-gradient(90deg,#6b492012, transparent 10%, #fff9e345 68%, #6944200e 89%, #57340932 98%, #39160063);
+    border-right: 1px solid #654825ad;
+  }
+  .joint {
+    position: absolute;
+    width: 5px;
+    right: -3px;
+    inset-block: 3%;
+    background: repeating-linear-gradient(transparent 0 8px, #452115 8px 10px, #9a5328 10px 32px, #452115 32px 34px, transparent 34px 54px);
+    border-radius: 3px;
+    z-index: 1;
+  }
+  .engraving { margin: auto -5%; padding-top: 1.6%; }
+  .margin, .bottomline {
+    display: flex;
+    align-items: baseline;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    gap: .45rem;
+    font: 550 clamp(.69rem, .91vw, .86rem)/1.4 var(--font-mono);
+    letter-spacing: .07em;
+    text-transform: uppercase;
+  }
+  .margin { padding-bottom: 1em; border-bottom: 1px solid #49361b69; }
+  .margin span:first-child { color: var(--cochineal); }
+  .passage {
+    transform-origin: left;
+    background-image: linear-gradient(90deg,#55380a55,#58371013 6%, transparent 21%, #fffae958 72%, #6241170a);
+  }
+  .type { margin-block: auto; padding-block: clamp(1.6rem, 3.5vw, 3.75rem); }
+  .type h3 { font-size: clamp(2rem, 3.95vw, 3.94rem); font-weight: 520; line-height: 1.09; letter-spacing: -.043em; overflow-wrap: anywhere; }
+  .type em { color: var(--cochineal); }
+  .type p {
+    margin-top: 1.35em;
+    max-width: 41ch;
+    font: 430 clamp(1rem, 1.32vw, 1.3rem)/1.5 var(--font-display);
+    letter-spacing: -.01em;
+  }
+  .bottomline { border-top: 1px solid #49361b69; padding-top: 1.2em; align-items: center; }
+  .bottomline > span {
+    display: inline-flex;
+    gap: .75em;
+    align-items: center;
+    text-transform: none;
+    letter-spacing: -.015em;
+    font: 650 clamp(.97rem, 1.3vw, 1.32rem) var(--font-sans);
+  }
+  .bottomline span span { font-size: 1.44em; line-height: 1; color: var(--cochineal); }
+  small { font: inherit; }
+  .archive {
+    margin-top: clamp(5.5rem, 9vw, 9rem);
+    display: grid;
+    grid-template-columns: minmax(0, 34fr) minmax(0, 62fr);
+    column-gap: 4%;
+  }
+  .facing { grid-row: 1 / 3; }
+  .facing h2 em { display: block; }
+  .proofs { width: 80%; max-width: 24rem; margin: 1.5rem auto; position: relative; }
+  .proof {
+    position: absolute;
+    inset: 0 0 auto;
+    background: #ebdfc5;
+    color: var(--print);
+    border: 1px solid #7f6745;
+    box-shadow: 0 5px 12px #0904014a;
+    padding: 3% 4% 4%;
+    font: 550 clamp(.7rem, .87vw, .85rem) var(--font-mono);
+    text-transform: uppercase;
+    letter-spacing: .08em;
+    transform: rotate(var(--tilt));
+    z-index: var(--depth);
+  }
+  .proof:first-child { position: relative; }
+  .proof span:last-child { float: right; color: var(--cochineal); }
+  .proof :global(.print) { margin-bottom: .7rem; }
+  ol { border-top: 1px solid var(--c-ink-faint); }
+  li a {
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr) auto;
+    gap: clamp(.9rem, 1.7vw, 1.85rem);
+    border-bottom: 1px solid var(--c-line);
+    padding-block: clamp(1rem, 1.53vw, 1.5rem);
+    align-items: baseline;
+  }
+  li h3 { font-weight: 470; font-size: clamp(1.2rem, 1.93vw, 1.95rem); line-height: 1.19; }
+  li a:is(:hover,:focus-visible) h3, .arrow, .all span:last-child { color: var(--c-ember); }
+  .digit { font: 500 .81rem var(--font-mono); color: var(--c-ink-faint); }
+  .arrow { font-size: 1.46em; line-height: 1; }
+  li p { color: var(--c-ink-soft); margin-top: .65em; font-size: clamp(.8rem,.97vw,.98rem); }
+  li p span { color: var(--c-ink-faint); margin-inline: .45em; }
+  .all { margin-top: .9em; padding-block: .55em; display: flex; align-items: center; gap: .65em; font-weight: 550; justify-self: start; }
+  .all span:first-child { color: var(--c-ink-soft); font: 500 .84em var(--font-mono); }
+  .all span:last-child { font-size: 1.5em; }
+  .all:hover { color: var(--c-ember); }
+  @media (width < 62rem) {
+    .archive { grid-template-columns: minmax(0, 30fr) minmax(0, 66fr); }
+    .proofs { width: 92%; }
+  }
+  @media (width < 48rem) {
+    .topline { flex-direction: column; gap: 0; align-items: flex-start; }
+    [data-bound] fieldset { padding-inline: 2%; width: 100%; min-width: auto; }
+    label { flex: 1; }
+    label span { padding-inline: .18rem; gap: .53em; }
+    .folio-link { grid-template-columns: minmax(0, 1fr); grid-template-rows: auto 1fr; }
+    .etching { padding-bottom: 0; border: none; background-image: linear-gradient(180deg,#8a600d14,transparent 30%); }
+    .etching .margin { display: none; }
+    .engraving { width: min(87%, 18rem); margin: -.75rem auto 0; padding: 0; }
+    .joint { display: none; }
+    .passage { padding-top: 1rem; background-image: linear-gradient(0deg,#8a600d14,transparent 30%); }
+    .type { padding-block: 1.12rem; }
+    .type h3 { font-size: clamp(1.74rem, 7.2vw, 2.8rem); }
+    .type p { margin-top: .87em; font-size: 1rem; }
+    .bottomline { padding-top: 1em; }
+    .margin, .bottomline { letter-spacing: .02em; }
+    .archive { display: block; margin-top: 4rem; }
+    .facing h2 em { display: inline; }
+    .proofs { display: none; }
+    li p span { margin-inline: .2em; }
+    li a { gap: .75rem; }
+    .all { width: fit-content; }
+    .volume { --rise-angle: 0deg; }
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    .proof, .bottomline span span, .arrow { transition: transform .58s var(--ease-out-expo); }
+    .folio-link:is(:hover,:focus-visible) .bottomline span span,
+    li a:is(:hover,:focus-visible) .arrow { transform: translate(.15em, -.15em); }
+    @supports (animation-timeline: view()) {
+      .volume {
+        animation: bind linear both;
+        animation-timeline: var(--defter-scroll-view, view());
+        animation-range: entry 0% entry 63%;
+      }
+      .proofs {
+        animation: stack linear both;
+        animation-timeline: var(--defter-scroll-view, view());
+        animation-range: entry 0% entry 86%;
+      }
+      @keyframes stack {
+        from { transform: translate(-6%, 10%) rotate(-13deg); }
+        to { transform: none; }
+      }
+      .engraving {
+        animation: emboss linear both;
+        animation-timeline: var(--defter-scroll-view, view());
+        animation-range: entry 0% entry 77%;
+      }
+      @keyframes bind {
+        from { transform: perspective(1800px) rotateX(11deg) rotateZ(var(--rise-angle, -2deg)) scale(.935); }
+        to { transform: none; }
+      }
+      @keyframes emboss {
+        from { transform: translateY(9%) scale(.8); }
+        to { transform: none; }
+      }
+    }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    label span { transition: none; }
+    label:hover span { padding-bottom: 0; }
+  }
+</style>
+<style is:inline set:html={notes.map((_, i) => `
+  .folios .archive:has(li:nth-child(${i + 1}) a:is(:hover,:focus-visible)) .proof:nth-child(${i + 1}) {
+    z-index: 10;
+    transform: rotate(1deg) translateY(-5%) scale(1.04);
+  }`).join("")}></style>

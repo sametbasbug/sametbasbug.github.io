@@ -1,0 +1,145 @@
+---
+interface Props { plate: string; }
+const { plate } = Astro.props;
+const ink = "#24231e";
+const stock = "#f3e7cc";
+const red = "#bd3d29";
+const hatch = `url(#${plate}-hatch)`;
+const fine = `url(#${plate}-fine)`;
+const stipple = `url(#${plate}-dot)`;
+const rays = Array.from({length: 97}, (_, i) => {
+  const angle = Math.PI * i / 96;
+  const pos = (r: number) => `${(260 + Math.cos(angle) * r).toFixed(1)} ${(197 - Math.sin(angle) * r).toFixed(1)}`;
+  return `M${pos(72)}L${pos(i % 8 === 0 ? 191 : i % 2 ? 162 : 171)}`;
+}).join("");
+---
+
+<svg viewBox="0 0 520 269" aria-hidden="true" fill="none" stroke={ink} stroke-linejoin="round" stroke-linecap="round" class="plate">
+  <defs>
+    <pattern id={plate+"-hatch"} width="5" height="5" patternUnits="userSpaceOnUse" patternTransform="rotate(37)">
+      <path d="M1 0v5" stroke-width="2"/>
+    </pattern>
+    <pattern id={plate+"-fine"} width="4" height="4" patternUnits="userSpaceOnUse" patternTransform="rotate(-28)">
+      <path d="M1 0v4" stroke-width="1.2"/>
+    </pattern>
+    <pattern id={plate+"-dot"} width="6" height="6" patternUnits="userSpaceOnUse">
+      <path d="M2 2h.2" stroke-width="2" />
+    </pattern>
+  </defs>
+  <path d={rays} stroke-width=".76" opacity=".82" />
+  <path d="M62 197A198 198 0 0 1 458 197M20 197H500M260 0V260" opacity=".65" stroke-dasharray="1 5" />
+  <path d="M42 90h18m-9-9v18m392-37h12m-6-6v12M7 197h14m-7-7v14m485-7h14m-7-7v14M245 260h30m-15-5v10"/>
+  <path stroke-width="1.6" d="M72 197A188 188 0 0 1 448 197" stroke-dasharray="2 22.6"/>
+  <svg width="520" height="197" overflow="hidden">
+    <g class="sun">
+      <circle cx={plate === "planet" ? 340 : 260} cy="139" r="110" fill={red} stroke="none" />
+      <path d="M128 165h264m-266 7h270m-275 8h279m-294 9h300" stroke={stock} stroke-width="2.6" />
+    </g>
+  </svg>
+  <path fill={stock} d="M29 151h171q-4-17-27-17-4-18-27-14-10-37-43-23-13-12-28 11-16-2-20 14-19-7-26 29zm302-45h166q-3-11-19-13-8-14-18-7-11-32-40-20-19 2-22 23-15-11-26 4-27-3-41 13z"/>
+  <path d="M42 146h143m-128-5h112m-123-8h32m-18-6h24m9 6h29m-49-14q4-9 12-9m53 10q-6-20-22-18M344 102h138m-95-5h74m-32-6h24m-48-4q2-17 20-17" stroke-width="1.4" />
+  <path d="M18 194l49-26l10 3 26-14 61 23 72-30 60 19 54-19 35 23 57-28 45 36 19 13v4H18z" fill={fine}/>
+  <path d="M45 197l71-23 44 21L268 166l65 29 80-24 28 17 31-4 22 13z" fill={ink}/>
+  <path d="M47 206h84m-67 6h78m-55 6h35m269-12h93m-106 6h77m-38 6h19" stroke-width="1.6"/>
+  <ellipse cx="260" cy="232" rx="170" ry="15" stroke="none" fill={hatch}/>
+  {plate === "ink" && (
+    <g stroke-width="2">
+      <path d="M260 199q-77-38-169-13l-26 28 168 21q26 21 56 0l168-21-26-27q-75-25-171 12Z" fill={ink} />
+      <path d="M260 197q-53-36-159-22l-20 34 150 19q28 20 58 0l150-19-21-34q-99-15-158 22Z" fill={stock} />
+      <path d="M260 197q-53-36-159-22l-20 34 150 19q28 20 58 0l150-19-21-34q-99-15-158 22Z" fill={fine} />
+      <path d="M260 227Q196 202 87 201l23-59q95-15 150 44 55-59 151-44l21 59q-99-2-172 26Z" fill={stock}/>
+      <path d="M260 225q-48-33-160-30l18-59q82-12 142 50Q317 124 402 136l18 59q-96-5-160 30Z" fill={hatch}/>
+      <path d="M260 225q-66-44-150-40l20-66q86 0 130 67 49-67 130-67l20 66q-77-4-150 40Z" fill={stock}/>
+      <path d="M260 225v-39q-45-65-114-67 67 22 114 106Z" fill={ink}/>
+      <path d="M260 225v-39q34-51 97-63-74 32-97 102Z" fill={fine}/>
+      <path d="M130 143q27 1 60 17m-62-8q53 8 78 33m-82-24q37 2 78 26m-80-18q34 0 67 18m195-44q-39 4-54 16m56-8q-39 6-54 16m56-7q-30 4-49 12m51-4q-17 1-37 8" stroke-width="1.15"/>
+      <path class="line" pathLength="1" d="M368 180q-63 5-101 35" stroke={red} stroke-width="3" />
+      <g class="nib">
+        <path d="M278 188l21-52 4-63 51-33 49 45-26 52-66 26z" fill={stock}/>
+        <path d="M278 188l52-70 4-59 20-19 49 45-26 52-66 26z" fill={ink}/>
+        <path d="M303 73l51-33 49 45-26 52z" fill={ink}/>
+        <path d="M278 188l50-72m-15-45 64 55m-52-60 55 47m-43-54 49 41" stroke={stock} stroke-width="2.1"/>
+        <path d="M278 188l21-52 4-63 25 23-50 92Z" fill={fine}/>
+        <path d="M300 65l51-35 63 55-34 49z" fill={ink}/>
+        <path d="M304 62l79 68 7-12-75-63z" fill={red} />
+        <path d="M328 51l50 43m-29-53 48 42" stroke={stock}/>
+        <circle cx="329" cy="118" r="8" fill={stock}/>
+        <circle cx="329" cy="118" r="3.5" fill={ink}/>
+      </g>
+      <path fill={red} stroke="none" d="M274 193q-17 20-3 20 15 0 3-20z"/>
+      <path d="M176 53q0 21 18 21-18 0-18 24 0-24-19-24 19 0 19-21Z" fill={stock}/>
+    </g>
+  )}
+  {plate === "stairs" && (
+    <g stroke-width="1.9">
+      <path d="M97 204l141-54 189 43-140 49Z" fill={ink}/>
+      <path d="M98 197l141-54 187 43-140 47Z" fill={stock}/>
+      <path d="M120 195l115-45 166 34-116 42z" fill={fine}/>
+      <path d="M146 177V127q0-70 68-87l37-12q47-2 50 61v81l-72 25z" fill={ink}/>
+      <path d="M146 177V127q0-70 68-87l37-12q-48 15-48 84v78Z" fill={hatch} stroke={stock}/>
+      <path d="M167 180V119q0-68 72-82 53-6 57 52v87l-100 24z" fill={stock} />
+      <path d="M178 173v-54q2-56 54-68 52-10 52 42v69l-83 27z" fill={fine}/>
+      <path d="M191 170v-51q3-47 45-54 35-6 35 31v54z" fill={ink}/>
+      <path d="M211 157v-46q2-34 28-37 29-3 29 24v40z" fill={red}/>
+      <path d="M232 133V89q0-15 14-15 21-1 22 22v34Z" fill={stock} />
+      <g class="arc">
+        <path d="M312 184V88l51 11v97z" fill={hatch} />
+        <path d="M363 196V99l35-14v98z" fill={stock} />
+        <path d="M312 88l35-14 51 11-35 14z" fill={stock} />
+        <path d="M369 185V103l24-10v82Z" fill={ink}/>
+        <circle cx="353" cy="53" r="28" fill={stock}/>
+        <path d="M337 30q33 19 17 51 29-4 27-31-4-30-44-20z" fill={hatch}/>
+      </g>
+      <path d="M209 113l50 9 87 75-60 23-77-27Z" fill={ink}/>
+      {Array.from({length: 8}, (_, i) => (
+        <g transform={`translate(${i * 11} ${i * 11})`}>
+          <path d="M196 119l32-11 46 10-32 11z" fill={stock}/>
+          <path d="M196 119l46 10v10l-46-11Z" fill={fine}/>
+        </g>
+      ))}
+      <path d="M102 193h41m-20-50v65m253-141h71m-18-22v134" stroke-dasharray="2 5"/>
+    </g>
+  )}
+  {plate === "planet" && (
+    <g stroke-width="2">
+      <path d="M224 220h69l12 13h-95z" fill={hatch}/>
+      <path d="M260 30v197m-9-203h18m-45 198h69" stroke-width="5"/>
+      <circle cx="260" cy="123" r="103" fill={stock}/>
+      <circle cx="260" cy="123" r="99" fill={fine}/>
+      <circle cx="260" cy="123" r="92" fill={ink}/>
+      <g transform="rotate(24 260 123)" stroke={stock} stroke-width="1.25">
+        {[18,48,74,87].map(rx => <ellipse cx="260" cy="123" rx={rx} ry="92"/>)}
+        <path d="M168 123h184m-180-24q78-23 176 0m-176 48q78 23 176 0m-168-71q78-41 160 0m-160 94q78 41 160 0M201 53q59-23 118 0M201 193q59 23 118 0"/>
+        <path d="M170 123l11-32 21-8 16 8 10-16 10 7-1 17-13 14 12 14-18 6-8 16 13 20-21 12-22-20zm88-62 20-8 14 12 28-6 15 27-30-7-7 19-12 7-12-19-17-4zm14 51 12-4 17 12 23 19-7 14-13 4-12 33-16-13-5-19-17-13-2-12z" fill={stock}/>
+        <path d="M170 123l11-32 21-8 16 8 10-16 10 7-1 17-13 14 12 14-18 6-8 16 13 20-21 12-22-20zm102-11 12-4 17 12 23 19-7 14-13 4-12 33-16-13-5-19-17-13-2-12z" fill={stipple} />
+      </g>
+      <path d="M162 118q-109 78-9 72 166-15 268-117 17-32-63-3" stroke={stock} stroke-width="9"/>
+      <path class="line" pathLength="1" d="M162 118q-109 78-9 72 166-15 268-117 17-32-63-3" stroke={red} stroke-width="4.5"/>
+      <g class="satellite" transform="translate(389 98) rotate(-31)">
+        <path d="M-56-10h112v20H-56z" fill={hatch}/>
+        <path d="M-12-22h24v44h-24z" fill={ink}/>
+        <circle r="7" fill={stock}/>
+        <path d="M-19-36q19 27 38 0z" fill={stock}/>
+        <path d="M0-35v-6"/>
+      </g>
+    </g>
+  )}
+</svg>
+
+<style>
+  .plate { display: block; width: 100%; margin-inline: auto; mix-blend-mode: multiply; }
+  @media (max-width: 48rem) { .plate { width: min(100%, 21rem); } }
+  @media (prefers-reduced-motion: no-preference) {
+    :global(label:has(:checked) + section) .sun { animation: dawn .96s var(--ease-out-expo) both; }
+    :global(label:has(:checked) + section) :is(.nib, .arc, .satellite) {
+      animation: press .96s var(--ease-out-expo) both;
+    }
+    :global(label:has(:checked) + section) .line {
+      animation: trace 1s .16s var(--ease-swift) backwards;
+      stroke-dasharray: 1;
+    }
+    @keyframes trace { from { stroke-dashoffset: 1; } }
+    @keyframes dawn { from { transform: translateY(1.9rem); } }
+    @keyframes press { from { translate: 1.3rem -1.25rem; } }
+  }
+</style>

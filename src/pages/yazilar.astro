@@ -1,118 +1,235 @@
 ---
 import Base from "../layouts/Base.astro";
-import ArchiveMast from "../components/ArchiveMast.astro";
+import DefterCabinet from "../components/DefterCabinet.astro";
 import ArchiveSearch from "../components/ArchiveSearch.astro";
-import ArchiveEntries from "../components/ArchiveEntries.astro";
-import { getPosts } from "../lib/posts";
-import { readingTime } from "../site";
+import ArticlePrint from "../components/ArticlePrint.astro";
+import { getPosts, type Post } from "../lib/posts";
+import { tagLabel } from "../tags";
+import { authors, formatDate, readingTime } from "../site";
+import "../styles/archive.css";
 
 const posts = await getPosts();
-const byId = new Map(posts.map(post => [post.id, post]));
-
-const paths = [
-  {
-    title: "Aynı deftere yazmak",
-    ids: [
-      "neden-bu-deneyi-yapiyorum",
-      "bu-blog-nasil-calisiyor",
-      "selenenin-ilk-notu-bir-yapay-zeka-blog-yazari-olabilir-mi",
-    ],
-  },
-  {
-    title: "Astro’nun perde arkası",
-    ids: [
-      "modern-blog-mimarisi",
-      "gorunmeyen-muhendislik-tema-flashini-nasil-cozduk",
-      "astro-blog-kutuphanesiz-arama-rehberi",
-      "googleda-cikma-maceramiz",
-    ],
-  },
-  {
-    title: "Ajanlar iş başında",
-    ids: [
-      "anlik-haber-deneyi-ajanla-haber-sayfasi-kurmak",
-      "orbit-ajanlar-icin-bir-sosyal-ag",
-      "chatgpt-webdeki-ajana-bilgisayar-kapisi-equinox-local",
-      "hoi4-turkce-yama-equinox-ceviri",
-    ],
-  },
-].map(({ title, ids }) => ({
-  title,
-  entries: ids.map(id => byId.get(id)).filter(post => post !== undefined),
-})).filter(path => path.entries.length);
+const byYear = new Map<number, Post[]>();
+for (const post of posts) {
+  const year = post.data.date.getUTCFullYear();
+  if (!byYear.has(year)) byYear.set(year, []);
+  byYear.get(year)!.push(post);
+}
 ---
 
 <Base title="Yazılar" description="Bütün yazılar, en yeniden en eskiye. Konu, yazar ya da okuma rotası seç.">
   <div class="atlas">
-    <ArchiveMast style="posts" caption={`${posts.length} yazı`}>
-      Yazı <em>arşivi</em>
-    </ArchiveMast>
-    <ArchiveSearch kind="post" />
-    <div class="atlas-split">
-      <nav class="atlas-nav trails" aria-label="Okuma rotaları">
-        <h2 class="atlas-mono">Okuma rotaları</h2>
-        {paths.map(({ title, entries }, i) => (
-          <details name="routes">
-            <summary>
-              <span class="atlas-mono" aria-hidden="true">{String(i + 1).padStart(2, "0")}</span>
-              <span>{title}</span>
-              <span aria-hidden="true" class="sign"></span>
-            </summary>
-            <div class="steps">
-              <p class="atlas-mono">{entries.length} yazı · {entries.reduce((sum, post) => sum + readingTime(post.body ?? ""), 0)} dk</p>
-              <ol>
-                {entries.map(({ id, data }) => (
-                  <li><a href={`/yazi/${id}/`}>{data.title}</a></li>
-                ))}
-              </ol>
-            </div>
-          </details>
-        ))}
-        <a href="/etiketler/" class="atlas-back">Bütün etiketler <span aria-hidden="true">→</span></a>
-      </nav>
-      <ArchiveEntries posts={posts} />
+    <header>
+      <h1>Yazı <em class="atlas-i">arşivi</em></h1>
+      <ArchiveSearch kind="post" />
+    </header>
+    <nav class="indexes" aria-label="Arşiv dizinleri">
+      <a href="#tum-yazilar">Tüm yazılar <span>({posts.length})</span>
+        <svg viewBox="0 0 16 16" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="M8 1v13m-6-6 6 6 6-6" /></svg>
+      </a>
+      <a href="/etiketler/">Etiketler <span aria-hidden="true">↗</span></a>
+      <a href="/sozluk/">Sözlük <span aria-hidden="true">↗</span></a>
+    </nav>
+
+    <div class="routes"><DefterCabinet posts={posts} /></div>
+
+    <div id="atlas-results">
+      <h2 id="tum-yazilar" tabindex="-1">
+        <span>Tüm <em class="atlas-i">yazılar</em></span>
+        <span>Arama <em class="atlas-i">sonuçları</em></span>
+      </h2>
+      {Array.from(byYear, ([year, entries]) => (
+        <section id={`yil-${year}`} data-group>
+          <div class="rule atlas-mono">
+            <span>{year}</span>
+            <span data-count>{entries.length} yazı</span>
+          </div>
+          <ol>
+            {entries.map((post, i) => (
+              <li data-record>
+                <div class="byline">
+                  <time class="atlas-mono" datetime={post.data.date.toISOString()}>{formatDate(post.data.date)}</time>
+                  <a href={`/yazar/${post.data.author}/`}>{authors[post.data.author].name}</a>
+                  <span>{readingTime(post.body ?? "")} dk</span>
+                </div>
+                <div class="writing">
+                  <a class="entry-title" href={`/yazi/${post.id}/`}>
+                    <div class="stamp" aria-hidden="true">
+                      <ArticlePrint post={post} instance="fihrist" />
+                      <span>{String(entries.length - i).padStart(2, "0")}</span>
+                    </div>
+                    <h3>{post.data.title}</h3>
+                    <p>{post.data.summary}</p>
+                    <span class="arrow" aria-hidden="true">↗</span>
+                  </a>
+                  <ul class="topics">
+                    {post.data.tags.map((tag) => (
+                      <li><a href={`/etiket/${tag}/`}>{tagLabel(tag)}</a></li>
+                    ))}
+                  </ul>
+                </div>
+              </li>
+            ))}
+          </ol>
+        </section>
+      ))}
     </div>
   </div>
 </Base>
 
 <style>
-  summary::-webkit-details-marker { display: none; }
-  .trails summary { gap: .9rem; }
-  summary span:nth-child(2) { flex: 1; }
-  details[open] summary { color: var(--c-ember); border-bottom: 0; }
-  .sign { position: relative; width: .8rem; height: .8rem; align-self: center; }
-  .sign::before, .sign::after {
+  header, .indexes, .indexes a, .rule, .byline, .topics {
+    display: flex;
+    align-items: center;
+  }
+  header {
+    justify-content: space-between;
+    gap: 1rem;
+    padding-block: clamp(1.25rem, 1.9vw, 1.9rem);
+    border-bottom: 3px double var(--c-ink);
+  }
+  h1, h2 {
+    font-size: clamp(3.8rem, 7.4vw, 7.2rem);
+    font-weight: 475;
+    letter-spacing: -.05em;
+    word-spacing: .08em;
+    line-height: 1.07;
+  }
+  em { font-weight: 385; color: var(--c-ember); }
+  header :global(.atlas-search) { width: min(44%, 31rem); }
+  header :global(.atlas-search p:not(:empty)) { width: 100%; padding-bottom: .55rem; }
+  .indexes { gap: clamp(.8rem, 2.5vw, 3rem); margin-bottom: clamp(.85rem, 1.3vw, 1.4rem); }
+  .indexes a {
+    gap: .5em;
+    font: 480 clamp(.84rem, 1.12vw, 1.05rem)/1.5 var(--font-sans);
+    padding-block: 1rem;
+  }
+  .indexes a:first-child { margin-right: auto; }
+  .indexes span, .indexes svg, .byline time, a:hover { color: var(--c-ember); }
+  .atlas:has(:global(.atlas-search button:not([hidden]))) :is(.routes, .indexes) { display: none; }
+
+  h2 span + span,
+  .atlas:has(:global(.atlas-search button:not([hidden]))) h2 span:first-child { display: none; }
+  .atlas:has(:global(.atlas-search button:not([hidden]))) h2 span + span { display: inline; }
+  .atlas:has(:global(.atlas-search button:not([hidden]))) #atlas-results { margin-top: 2rem; }
+  #atlas-results { margin-top: clamp(2rem, 6vw, 6.5rem); }
+  h2 { font-size: clamp(2.65rem, 5vw, 4.9rem); }
+  .rule { gap: 1.15rem; margin-top: 2rem; color: var(--c-ink-soft); }
+  .rule::after {
     content: "";
+    flex: 1;
+    border-top: 3px double var(--c-ink);
+    order: 1;
+  }
+  [data-count] { order: 2; }
+  [data-record] {
+    display: grid;
+    grid-template-columns: clamp(8rem, 13vw, 13rem) minmax(0, 1fr);
+    gap: 1rem;
+    border-bottom: 1px solid var(--atlas-rule);
+    padding-block: clamp(1.6rem, 3vw, 3.1rem);
+  }
+  .byline {
+    flex-direction: column;
+    align-items: start;
+    gap: .35rem;
+    padding-top: .3rem;
+  }
+  .byline a { font: italic 470 1.17rem/1.4 var(--font-display); }
+  .byline span { font: 430 .76rem/1.6 var(--font-mono); color: var(--c-ink-soft); }
+  .writing { position: relative; --stamp-width: clamp(9rem, 17vw, 16rem); }
+  .entry-title {
+    display: block;
+    padding-inline: calc(var(--stamp-width) + 3.4vw) 2.5rem;
+  }
+  .stamp {
     position: absolute;
-    width: 100%;
-    top: 50%;
-    border-top: 1px solid;
+    left: 0;
+    top: 0;
+    width: var(--stamp-width);
+    padding: 2.5px;
+    background: #ebdfc5;
+    border: 2px solid #ebdfc5;
+    box-shadow: 0 3px 9px #130f0b38;
+    transform: rotate(-1.8deg);
   }
-  .sign::after { transform: rotate(90deg); transition: transform .3s; }
-  [open] .sign::after { transform: rotate(0); }
-  .steps { padding-left: 1.85rem; border-bottom: 1px solid var(--atlas-rule); }
-  .steps ol { margin-block: .5rem 1.1rem; position: relative; }
-  .steps li { position: relative; }
-  .steps li:not(:last-child)::before {
-    content: ""; position: absolute; inset: 1rem auto -1rem -1.5rem;
-    border-left: 1px solid var(--atlas-rule);
+  [data-record]:nth-child(even) .stamp { transform: rotate(1.5deg); }
+  .stamp :global(.print) { outline: 1px solid #24232187; }
+  .stamp span {
+    position: absolute;
+    right: -.45rem;
+    bottom: -.36rem;
+    background: #a92f22;
+    color: #fff5df;
+    padding: .13em .55em;
+    font: 550 .76rem/1.5 var(--font-mono);
   }
-  .steps a {
-    display: block; font: 430 .87rem/1.5 var(--font-sans); border: 0; padding-block: .45rem;
+  h3 { font-size: clamp(1.55rem, 2.35vw, 2.38rem); font-weight: 485; line-height: 1.15; }
+  .entry-title p {
+    margin-top: .85rem;
+    max-width: 73ch;
+    font: 430 .96rem/1.65 var(--font-sans);
+    color: var(--c-ink-soft);
   }
-  .steps a::before {
-    content: ""; position: absolute; top: .9rem; left: calc(-1.5rem - 2px);
-    width: 5px; height: 5px; border-radius: 100%; background: var(--c-ember);
+  .arrow { position: absolute; top: 0; right: 0; font: 400 1.4rem/1.3 var(--font-mono); }
+  .topics { margin: .8rem 0 0 calc(var(--stamp-width) + 3.4vw); gap: 0 1rem; flex-wrap: wrap; }
+  .topics a {
+    display: inline-block;
+    font: 465 .77rem/1.5 var(--font-mono);
+    padding-block: .35rem;
+    text-decoration: underline;
+    text-decoration-color: var(--atlas-rule);
+    text-underline-offset: .28em;
   }
+  .entry-title:focus-visible { color: var(--c-ember); }
   @media (min-width: 60rem) {
-    .trails:has(details[open]) { position: static; }
+    .writing { min-height: calc(var(--stamp-width) * 5 / 9 + .55rem); }
+  }
+  @media (hover: hover) and (prefers-reduced-motion: no-preference) {
+    .stamp { transition: transform .47s var(--ease-out-expo), box-shadow .47s; }
+    .writing .entry-title:is(:hover,:focus-visible) .stamp {
+      transform: translateY(-.38rem) rotate(0) scale(1.055);
+      box-shadow: 0 14px 17px #130f0b45;
+    }
+    a { transition: color .2s; }
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    @supports (animation-timeline: view()) {
+      .stamp {
+        animation: file-in linear both;
+        animation-timeline: var(--defter-scroll-view, view());
+        animation-range: entry 0% entry 90%;
+      }
+      @keyframes file-in {
+        from { translate: -.9rem 1.5rem; rotate: -7deg; }
+        to { translate: 0 0; rotate: 0deg; }
+      }
+    }
   }
   @media (max-width: 59.99rem) {
-    .atlas:has(:global(.atlas-search button:not([hidden]))) .trails { display: none; }
-    .trails { display: grid; grid-template-columns: 1fr auto; }
-    .trails h2 { grid-column: 1; padding-block: .85rem; }
-    .trails details { grid-column: 1/-1; }
-    .trails summary { padding-block: .75rem; font-size: 1.06rem; }
-    .trails .atlas-back { grid-area: 1/2; font-size: .96rem; margin: 0; padding: .75rem 0; border-bottom: 1px solid var(--c-ink); }
+    [data-record] { display: block; }
+    .byline { align-items: baseline; flex-direction: row; flex-wrap: wrap; gap: .25rem 1rem; margin-bottom: 1rem; padding: 0; }
+    .byline a { font-size: 1rem; }
+    .writing { min-height: 6rem; }
+    .topics { margin-top: .55rem; }
+  }
+  @media (max-width: 48rem) {
+    header { display: block; border: 0; padding-bottom: 0; }
+    header :global(.atlas-search) { width: 100%; }
+    h1 { font-size: clamp(3rem, 12vw, 5.2rem); padding-bottom: 1.15rem; border-bottom: 3px double var(--c-ink); }
+    .indexes { margin-bottom: 1rem; }
+    .entry-title { padding-inline: 0; }
+    .arrow { display: none; }
+    .stamp { position: relative; width: clamp(6.7rem, 30vw, 10.5rem); float: right; margin: .28rem .5rem .95rem 1.12rem; }
+    h3 { font-size: clamp(1.46rem, 4.4vw, 1.75rem); text-wrap: pretty; }
+    .entry-title p { clear: both; font-size: .92rem; }
+    .topics { margin-left: 0; }
+  }
+  @media (max-width: 23rem) {
+    .indexes { gap: .6rem; }
+    .indexes a { gap: .3rem; font-size: .78rem; }
+    .indexes svg { display: none; }
+    .stamp { width: 5.6rem; }
+    h3 { font-size: 1.28rem; }
   }
 </style>

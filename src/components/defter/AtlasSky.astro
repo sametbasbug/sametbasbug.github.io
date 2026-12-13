@@ -1,0 +1,93 @@
+---
+const dial = Array.from({ length: 180 }, (_, n) => {
+  const a = n * Math.PI / 90;
+  const p = (r: number) => `${Math.round(700 + r * Math.cos(a))} ${Math.round(330 + r * Math.sin(a))}`;
+  return `M${p(304)}L${p(n % 5 ? 310 : 318)}`;
+}).join("");
+// Bakır kalıbın güneşe vuran yüzü. Alt kenarda kısalan, sıklaşan tarama.
+const rays = Array.from({ length: 91 }, (_, i) => {
+  const a = i * Math.PI / 90;
+  const p = (r: number) => `${Math.round(700 + r * Math.cos(a))} ${Math.round(330 - r * Math.sin(a))}`;
+  return `M${p(244)}L${p(i % 5 ? 275 : 291)}`;
+}).join("");
+---
+<svg viewBox="0 0 1400 730" aria-hidden="true" focusable="false">
+  <defs>
+    <linearGradient id="pp-horizon" x2="0" y2="1">
+      <stop stop-color="#ee4432"/><stop offset=".46" stop-color="#f66540"/>
+      <stop offset=".78" stop-color="#fbb45c"/><stop offset="1" stop-color="#ffe2a8"/>
+    </linearGradient>
+    <pattern id="pp-halftone" patternUnits="userSpaceOnUse" width="4" height="4" patternTransform="rotate(27)">
+      <circle cx="1" cy="1" r="1.14" fill="#7d2017"/>
+    </pattern>
+    <pattern id="pp-blade" width="404" height="11" patternUnits="userSpaceOnUse">
+      <path d="M0 3H374L129 5H0ZM136 10H404V9Z" fill="#ffdfaf"/>
+    </pattern>
+    <path id="pp-star" d="M0-28Q1-1 19 0Q1 1 0 28Q-1 1-19 0Q-1-1 0-28Z"/>
+    <path id="pp-map" d="M-730 54C-531 109-773 232-522 233S-254 90-159 216S27 295-105 401S-549 497-655 301S-962 87-730 54Z"/>
+    <path id="pp-cloud" d="M0 0L119-9Q155-33 205-20Q256-84 340-53Q383-53 407-26Q474-36 518-8L663-1L326 2L400 7L227 6L39 4L221 2Z"/>
+  </defs>
+  <!-- Ekinoks haritasının iki kıyısı. -->
+  <g fill="none" stroke="currentColor" stroke-width="1.35" opacity=".24">
+    <g id="pp-range" transform="translate(0 140) rotate(-14)">
+      {Array.from({ length: 18 }, (_, n) => <use href="#pp-map" transform={`translate(${n * 18} ${n * 13}) scale(${1 - n / 28})`}/>)}
+    </g>
+    <use href="#pp-range" transform="translate(1400 880) scale(-1)"/>
+  </g>
+  <g stroke="currentColor" fill="none">
+    <path d="M-862 393H2262M700 -28V419" opacity=".34" stroke-dasharray="4 6"/>
+    <g opacity=".24">
+      <path d="M-880 450Q670-40 2280 450M-666 239Q690 652 2066 239M-470 109Q730 45 1870 109" stroke-dasharray="4 7"/>
+      <ellipse cx="700" cy="330" rx="798" ry="169" transform="rotate(-10 700 330)"/>
+      <ellipse cx="700" cy="330" rx="798" ry="172" transform="rotate(-10 700 330)"/>
+      <path d="M-400 300L-170 50L53 174L190 43L315 102L490 50M1044 200L1175 65L1322 194L1540 115L1689 153L1761 304"/>
+    </g>
+    <circle cx="700" cy="330" r="337" opacity=".32" stroke-dasharray="3 6"/>
+    <circle cx="700" cy="330" r="303" opacity=".54"/>
+    <path d={dial} opacity=".65" stroke-width="1.5"/>
+    <path d={rays} opacity=".27"/>
+    <circle cx="700" cy="330" r="245" opacity=".55"/>
+    <circle cx="700" cy="330" r="236" opacity=".73" stroke-width="1.6"/>
+  </g>
+  <g fill="currentColor">
+    <use href="#pp-star" x="700" y="24"/>
+    <use href="#pp-star" transform="translate(190 43) scale(.8)"/>
+    <use href="#pp-star" transform="translate(315 102) scale(.5)"/>
+    <use href="#pp-star" transform="translate(-170 50) scale(.5)"/>
+    <use href="#pp-star" transform="translate(1175 65) scale(1.05)"/>
+    <use href="#pp-star" transform="translate(1322 194) scale(.46)"/>
+    <use href="#pp-star" transform="translate(1540 115) scale(.76)"/>
+    <use href="#pp-star" transform="translate(-62 324) scale(.6)"/>
+    <use href="#pp-star" transform="translate(1482 399) scale(.84)"/>
+    <circle cx="53" cy="174" r="4"/>
+    <circle cx="1689" cy="153" r="4"/>
+    <circle cx="1210" cy="140" r="5"/>
+    <circle cx="490" cy="50" r="3"/>
+  </g>
+  <g fill="var(--c-ember)">
+    <circle cx="700" cy="24" r="3"/>
+    <circle cx="1175" cy="65" r="3"/>
+    <circle cx="190" cy="43" r="2"/>
+    <circle cx="111" cy="393" r="5"/>
+    <circle cx="1275" cy="393" r="5"/>
+  </g>
+  <g fill="var(--c-ink-soft)">
+    <use href="#pp-cloud" transform="translate(-252 266) scale(.88 .68)" opacity=".14"/>
+    <use href="#pp-cloud" transform="translate(1808 222) scale(-.9 .6)" opacity=".14"/>
+    <path d="M976 257L1600 239L1360 254L1510 254L1485 257ZM-620 345L-253 315L-306 323L278 314L-36 333L196 330L100 335Z" opacity=".16"/>
+  </g>
+  <g class="disc">
+    <circle cx="700" cy="330" r="228" fill="url(#pp-horizon)"/>
+    <circle cx="700" cy="330" r="228" fill="url(#pp-halftone)" opacity=".32"/>
+    <path d="M476 290A228 228 0 0 0 924 370L928 314Q651 282 476 290Z" fill="url(#pp-blade)" opacity=".65"/>
+    <path d="M504 216H786L514 224H500ZM826 218H898L904 226ZM600 137H646L574 145ZM538 171H699L526 181ZM652 196H883L779 199ZM524 262H913L919 268Z" fill="#ffe1b6" opacity=".55"/>
+    <path d="M495 232H610M772 244H914M806 164H853M714 115H775" fill="none" stroke="#8f2b1c" stroke-width="2"/>
+  </g>
+</svg>
+<style>
+  svg { width: 100%; height: 100%; overflow: visible; }
+  @media (scripting: enabled) and (prefers-reduced-motion: no-preference) {
+    .disc { transform-origin: 700px 310px; animation: pp-sun 1.45s var(--ease-out-expo) backwards; }
+    @keyframes pp-sun { from { transform: translateY(98px) scale(.52); } }
+  }
+</style>

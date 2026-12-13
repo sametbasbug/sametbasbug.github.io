@@ -29,7 +29,7 @@ const lines = Array.from({ length: 11 }, (_, i) => {
     @supports (animation-timeline: view()) {
       .marks {
         animation: register linear both;
-        animation-timeline: view();
+        animation-timeline: var(--defter-scroll-view, view());
         animation-range: entry 0% cover 75%;
       }
     }

@@ -1,0 +1,104 @@
+---
+const chapters = [
+  { id: "kapak", no: "01", name: "Kapak" },
+  { id: "one-cikan", no: "02", name: "Proje hikâyeleri" },
+  { id: "imzalar", no: "03", name: "İmzalar" },
+];
+---
+<nav class="binding-tabs" aria-label="Defterin ayraçları">
+  {chapters.map(({id,no,name}) => (
+    <a href={`#${id}`} data-tab={id}>
+      <span class="tab-no" aria-hidden="true">{no}</span>
+      <span class="tab-name">{name}</span>
+    </a>
+  ))}
+</nav>
+<style>
+  .binding-tabs { display: none; }
+  @media (min-width: 80rem) and (min-height: 35rem) {
+    .binding-tabs {
+      display: grid;
+      position: fixed;
+      z-index: 35;
+      right: max(.1rem, (100vw - 101rem) / 2);
+      top: calc(50svh + var(--nav-height) / 2);
+      transform: translateY(-50%);
+      border-block: 1px solid var(--c-line);
+      isolation: isolate;
+    }
+    a {
+      min-width: 2.75rem;
+      min-height: 2.75rem;
+      display: grid;
+      place-items: center;
+      position: relative;
+      color: var(--c-ink-faint);
+      background: var(--c-surface);
+      border-left: 1px solid var(--c-line);
+      font: 500 .66rem/1 var(--font-mono);
+      font-variant-numeric: tabular-nums;
+      text-decoration: none;
+    }
+    a + a { border-top: 1px solid var(--c-line); }
+    a[aria-current] {
+      color: var(--c-ink);
+      border-left-color: var(--c-ember);
+    }
+    a[aria-current]::before {
+      content: "";
+      position: absolute;
+      left: 0;
+      width: .3rem;
+      height: 1px;
+      background: var(--c-ember);
+    }
+    a:is(:hover,:focus-visible) { color: var(--c-ink); }
+    .tab-name {
+      position: absolute;
+      inset: 50% 100% auto auto;
+      padding: .66rem .85rem;
+      border: 1px solid var(--c-line);
+      background: var(--c-surface);
+      color: var(--c-ink);
+      white-space: nowrap;
+      opacity: 0;
+      pointer-events: none;
+      transform: translateY(-50%);
+    }
+    a:is(:hover,:focus-visible) .tab-name { opacity: 1; }
+  }
+</style>
+<script>
+  function bindTabs() {
+    const nav = document.querySelector<HTMLElement>(".binding-tabs");
+    if (!nav || nav.dataset.bound) return;
+    nav.dataset.bound = "true";
+    const links = Array.from(nav.querySelectorAll<HTMLAnchorElement>("a[data-tab]"));
+    const sections = links.map(link => document.getElementById(link.dataset.tab ?? ""));
+    const controller = new AbortController();
+    let frame = 0, last = -1;
+    const draw = () => {
+      frame = 0;
+      const mark = window.innerHeight * .44;
+      let active = 0;
+      for (const [i, section] of sections.entries()) {
+        if (section && section.getBoundingClientRect().top <= mark) active = i;
+      }
+      if (active === last) return;
+      links[last]?.removeAttribute("aria-current");
+      links[active]?.setAttribute("aria-current", "location");
+      last = active;
+    };
+    const schedule = () => { if (!frame && !document.hidden) frame = requestAnimationFrame(draw); };
+    const options = { passive: true, signal: controller.signal };
+    window.addEventListener("scroll", schedule, options);
+    window.addEventListener("resize", schedule, options);
+    document.addEventListener("visibilitychange", schedule, options);
+    document.addEventListener("astro:before-swap", () => {
+      controller.abort();
+      cancelAnimationFrame(frame);
+    }, { once: true });
+    schedule();
+  }
+  document.addEventListener("astro:page-load", bindTabs);
+</script>

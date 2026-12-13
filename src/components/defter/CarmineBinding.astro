@@ -1,0 +1,96 @@
+---
+const paperEdges = Array.from({ length: 10 }, (_, n) =>
+  `M${52+n*6} ${602-n*6}Q${322-n*5} ${547-n*9} ${697-n*3} ${688-n*4}`
+).join("");
+---
+<div class="volume">
+  <svg class="right" viewBox="0 0 1400 730" aria-hidden="true" focusable="false">
+    <defs>
+      <linearGradient id="pp-leaf" x1=".08" y1=".8" x2=".99" y2=".5">
+        <stop stop-color="#d9bb82"/><stop offset=".12" stop-color="#fff1cc"/>
+        <stop offset=".4" stop-color="#fff4dc"/><stop offset=".8" stop-color="#eddbb7"/>
+        <stop offset=".95" stop-color="#d6b483"/><stop offset="1" stop-color="#71624b"/>
+      </linearGradient>
+      <linearGradient id="pp-edge" x2="0" y2="1">
+        <stop stop-color="#6a4525"/><stop offset=".2" stop-color="#efd0a0"/>
+        <stop offset=".42" stop-color="#d4b47a"/><stop offset="1" stop-color="#593323"/>
+      </linearGradient>
+      <pattern id="pp-stitch" width="6" height="7" patternUnits="userSpaceOnUse" patternTransform="rotate(26)">
+        <path d="M0 1H6M1 1V6" stroke="#1d1d1b" stroke-width="2"/>
+      </pattern>
+      <path id="pp-case" d="M702 431Q503 345 188 344L17 612Q9 635 34 635Q335 589 648 713Q683 727 702 720Z"/>
+      <g id="pp-side" stroke="#231a13" stroke-width="2.2" stroke-linejoin="round">
+        <use href="#pp-case" fill="#942d24"/>
+        <use href="#pp-case" fill="url(#pp-stitch)" opacity=".35"/>
+        <path d="M195 348L21 618Q307 557 658 704Q675 712 702 710V436Z" fill="#dc4632"/>
+        <path d="M35 617Q361 560 673 707" stroke="#f4b37f" fill="none"/>
+        <path d="M702 699Q339 549 50 609L66 554L226 333Q486 300 702 418Z" fill="url(#pp-edge)"/>
+        <path d={paperEdges} fill="none" stroke="#442f22" stroke-width="1.8" opacity=".82"/>
+        <path d="M55 585Q356 513 694 675L702 650L317 430L98 515Z" fill="#efc88b"/>
+        <path d="M701 675Q389 529 61 578Q375 498 701 658L702 431L202 341L62 566Q394 483 701 645Z" fill="#e4cb9c"/>
+        <path d="M689 657Q395 479 76 557L209 326Q455 276 702 421L702 666Z" fill="#c4a36e"/>
+        <path d="M701 660C565 546 274 489 80 544L220 322Q478 254 701 421Z" fill="url(#pp-leaf)"/>
+        <path d="M701 658C606 567 323 468 93 525L230 314C382 278 582 308 701 416Z" fill="url(#pp-leaf)"/>
+        <path d="M702 659C604 546 307 452 127 504L257 306Q528 291 702 417Z" fill="url(#pp-leaf)"/>
+        <path d="M700 652C584 533 344 470 142 504M133 519Q323 482 493 554M121 532Q277 502 408 539M95 545Q198 528 261 530" fill="none" stroke="#967e55" stroke-width="1.5"/>
+        <path d="M168 478Q228 463 314 477Q233 471 164 487Z" fill="#875232" stroke="none"/>
+      </g>
+    </defs>
+    <use href="#pp-side" transform="translate(1400 0) scale(-1 1)"/>
+  </svg>
+  <div class="hinge">
+    <svg class="inside" viewBox="0 0 1400 730" focusable="false" aria-hidden="true">
+      <use href="#pp-side"/>
+    </svg>
+    <svg class="cloth" viewBox="0 0 1400 730" focusable="false" aria-hidden="true">
+      <use href="#pp-case" fill="#a02d24" stroke="#381f16" stroke-width="5"/>
+      <use href="#pp-case" fill="url(#pp-stitch)" opacity=".42"/>
+      <g stroke="#ffe19b" fill="none">
+        <path d="M662 438Q457 364 196 363L47 612Q283 565 662 696Z" stroke-width="3"/>
+        <path d="M650 443Q443 372 201 369L60 602Q283 556 650 683Z" stroke-width="1"/>
+        <g transform="translate(392 509) skewX(-15) scale(1 .5) rotate(10)">
+          <circle r="152" stroke-dasharray="1 8" stroke-width="12"/>
+          <circle r="176" stroke-width="2"/>
+          <circle r="128" stroke-width="4"/>
+          <path d="M-224 0H224M0-205V205M-88-80L88 80M-88 80L88-80" stroke-width="2"/>
+          <path d="M0-124Q13-12 127 0Q12 13 0 123Q-12 12-126 0Q-13-11 0-124Z" fill="#ffe19b"/>
+          <circle r="26" fill="#922822" stroke-width="3"/>
+          <ellipse rx="185" ry="68" transform="rotate(32)" stroke-width="3"/>
+        </g>
+      </g>
+      <path d="M673 434V697" fill="none" stroke="#4f180f" stroke-width="11"/>
+      <path d="M681 434V705" fill="none" stroke="#ed6441" stroke-width="4"/>
+    </svg>
+  </div>
+  <svg class="ribbon" viewBox="0 0 1400 730" focusable="false" aria-hidden="true">
+    <path d="M855 568C957 541 885 658 916 690L882 679L849 716C804 655 906 605 788 603Z" fill="#c53120" stroke="#442119" stroke-width="3"/>
+    <path d="M854 590C925 575 868 653 893 675M834 596C916 583 832 648 861 702" fill="none" stroke="#ee9958" stroke-width="3"/>
+    <path d="M867 599L879 593L897 597Q863 619 874 659Q853 632 867 599Z" fill="#862c20"/>
+    <path d="M697 657Q671 623 641 609L703 625L747 619L703 655V701H697Z" fill="#251911" opacity=".78"/>
+  </svg>
+</div>
+<style>
+  .volume, svg, .hinge { position: absolute; inset: 0; width: 100%; height: 100%; }
+  .volume { transform-origin: 50% 72%; }
+  .hinge {
+    transform-origin: 50% 72%;
+    transform-style: preserve-3d;
+  }
+  .inside, .cloth { backface-visibility: hidden; }
+  .cloth { transform: rotateY(180deg) scaleX(-1); }
+  .right { filter: drop-shadow(8px 12px 10px rgb(27 16 8 / .22)); }
+  @media (prefers-reduced-motion: no-preference) and (scripting: enabled) {
+    .volume { animation: pp-lay .94s cubic-bezier(.41,0,.18,1) both; }
+    .hinge { animation: pp-hinge .91s cubic-bezier(.45,.04,.19,1) both; }
+    .ribbon { transform-origin: 64% 79%; animation: pp-drop .7s .66s var(--ease-out-expo) backwards; }
+    @keyframes pp-lay {
+      from { transform: translate(-23%,-11%) scale(.96,1.27) rotate(-5deg); }
+    }
+    @keyframes pp-hinge {
+      from { transform: perspective(110cqw) rotateY(180deg); }
+      52% { transform: perspective(110cqw) rotateX(12deg) rotateY(74deg); }
+      to { transform: perspective(110cqw) rotateY(0deg); }
+    }
+    @keyframes pp-drop { from { transform: scaleY(0); opacity: 0; } }
+  }
+</style>

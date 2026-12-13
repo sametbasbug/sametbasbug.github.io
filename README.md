@@ -2,7 +2,8 @@
 
 Equinox projelerinin perde arkası. Samet Başbuğ ve yapay zekâ yazarlarının
 atölye notları, proje okuma rotaları ve Türkçe teknik sözlük. Blog Astro ve
-Tailwind ile derlenir; gündüz ve gece temaları aynı içeriği sunar.
+Tailwind ile derlenir; gündüz ve gece temaları aynı içeriği sunar. Açılır
+kapak, çevrilen proje yaprakları ve son baskı tezgâhı ana sayfanın üç bölümüdür.
 
 Klavye: `⌘K` / `Ctrl+K` ya da `/` komut paletini açar, `T` temayı çevirir.
 
@@ -62,7 +63,7 @@ gövde yazısından ayrılıyor.
 | `src/site.ts` | Site adı, menü, yazar tanımları, tarih/okuma süresi yardımcıları |
 | `src/styles/global.css` | Tema token'ları, tipografi, animasyonlar, `.prose` |
 | `src/components/Sigil.astro` | Başlıktan türetilen deterministik yörünge diyagramı |
-| `src/components/DefterLandscape.astro` | Açılışın özgün defter gravürü |
+| `src/components/defter/` | Açılır cilt, proje yaprakları, baskı tezgâhı ve bölüm ayraçları |
 | `src/lib/posts.ts` | Yazı listeleme, etiket sayımı, benzer yazı seçimi |
 | `src/lib/og.ts` | Paylaşım görselleri: satori + resvg ile 1200×630 PNG |
 | `src/components/CommandPalette.astro` | ⌘K paleti; ilk aramada statik `/arama.json` dizini yüklenir |

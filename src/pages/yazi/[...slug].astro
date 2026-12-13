@@ -1,11 +1,12 @@
 ---
 import { render } from "astro:content";
 import Base from "../../layouts/Base.astro";
-import ArticlePrint from "../../components/ArticlePrint.astro";
+import DefterReadingCover from "../../components/DefterReadingCover.astro";
+import EquinoxSeal from "../../components/EquinoxSeal.astro";
 import ArticleContents from "../../components/ArticleContents.astro";
 import PostCard from "../../components/PostCard.astro";
 import { getPosts, relatedTo } from "../../lib/posts";
-import { authors, formatDate, readingTime } from "../../site";
+import { authors } from "../../site";
 import { tagLabel } from "../../tags";
 
 export async function getStaticPaths() {
@@ -26,43 +27,18 @@ export async function getStaticPaths() {
 
 const { post, number, next, related } = Astro.props;
 const { Content, headings } = await render(post);
-const { title, date, updated, summary, tags } = post.data;
+const { title, summary, tags } = post.data;
 const author = authors[post.data.author];
 const authorUrl = `/yazar/${post.data.author}/`;
 const toc = headings.filter((heading) => heading.depth === 2);
+const folio = String(number).padStart(3, "0");
+const numbered = toc.some(({ text }) => /^\d+[.)]\s+/.test(text));
 ---
 
 <Base title={title} description={summary} ogType="article" image={`/og/${post.id}.png`}>
   <article class="sheet" id="yazi">
     <div class="reading-rule" aria-hidden="true"></div>
-    <header>
-      <nav class="running-head proof" aria-label="Konum">
-        <a href="/yazilar/">← Yazılar</a>
-        <span class="rule"></span>
-        <span>Yazı № {String(number).padStart(3, "0")}</span>
-      </nav>
-
-      <div class="spread opening">
-        <div>
-          <h1>{title}</h1>
-          <p class="deck">{summary}</p>
-        </div>
-        <div class="plate">
-          <ArticlePrint post={post} />
-        </div>
-      </div>
-      <div class="imprint">
-        <a href={authorUrl} rel="author">
-          <img src={author.avatar} width="42" height="42" alt="" class:list={[author.pixelated && "pixel"]} />
-          <span>{author.name}<small>{author.role}</small></span>
-        </a>
-        <div class="dates">
-          <time datetime={date.toISOString()}>{formatDate(date)}</time>
-          {updated && <small>Güncelleme: <time datetime={updated.toISOString()}>{formatDate(updated)}</time></small>}
-        </div>
-        <span class="proof">{readingTime(post.body ?? "")} dk okuma</span>
-      </div>
-    </header>
+    <DefterReadingCover post={post} folio={folio} />
 
     <div class="spread reading">
       {toc.length > 1 && (
@@ -71,12 +47,12 @@ const toc = headings.filter((heading) => heading.depth === 2);
           <ArticleContents headings={toc} />
         </details>
       )}
-      <div class="prose" id="metin"><Content /></div>
-      <aside>
+      <div class:list={["prose", { numbered }]} id="metin" tabindex="-1"><Content /></div>
+      <aside class="index">
         <div class="margin">
           {toc.length > 1 && (
             <nav class="chapters" aria-label="İçindekiler">
-              <p class="proof">İçindekiler</p>
+              <p class="proof">İçindekiler <span>{String(toc.length).padStart(2, "0")}</span></p>
               <ArticleContents headings={toc} />
             </nav>
           )}
@@ -86,6 +62,11 @@ const toc = headings.filter((heading) => heading.depth === 2);
     </div>
 
     <footer class="signature">
+      <div class="end-mark proof">
+        <span>Atölye Defteri</span>
+        <span><EquinoxSeal /></span>
+        <span>Yazı № {folio}</span>
+      </div>
       {tags.length > 0 && (
         <nav class="subjects" aria-label="Etiketler">
           {tags.map((tag) => <a href={`/etiket/${tag}/`}>{tagLabel(tag)}</a>)}
@@ -124,13 +105,14 @@ const toc = headings.filter((heading) => heading.depth === 2);
 </Base>
 
 <style>
-  .sheet, .afterword {
+  .spread, .signature, .afterword {
     width: min(74rem, 100% - 2 * var(--page-gutter, 1.25rem));
     margin-inline: auto;
     overflow-wrap: anywhere;
   }
   .sheet {
-    padding-top: calc(var(--nav-height, 4.75rem) + clamp(2rem, 5vw, 4.5rem));
+    padding-top: calc(var(--nav-height) + clamp(1.25rem, 3vw, 2.65rem));
+    overflow-wrap: anywhere;
   }
   .reading-rule {
     height: 3px;
@@ -147,85 +129,20 @@ const toc = headings.filter((heading) => heading.depth === 2);
     letter-spacing: .11em;
     text-transform: uppercase;
   }
-  .running-head, .imprint {
-    display: flex;
-    align-items: center;
-    flex-wrap: wrap;
-    gap: 1rem;
-    color: var(--c-ink-soft);
-  }
-  .running-head a, .chapters p, .author .proof, .next .proof, .return { color: var(--c-ember); }
-  .running-head a:hover, .author:hover .proof, .return:hover { text-decoration: underline; text-underline-offset: .3rem; }
-  .running-head .rule { height: 1px; background: var(--c-line); flex: 1; }
-  .opening {
-    margin-block: clamp(1.7rem, 3vw, 3rem) clamp(1.6rem, 3vw, 2.5rem);
-    align-items: center;
-  }
-  h1 {
-    font-size: clamp(2rem, 5vw, 4.45rem);
-    line-height: 1.12;
-    letter-spacing: -.03em;
-    word-spacing: .04em;
-    font-weight: 510;
-  }
-  .deck {
-    color: var(--c-ink-soft);
-    font: italic 410 clamp(1.14rem, 1.8vw, 1.45rem)/1.46 var(--font-display);
-    font-variation-settings: "SOFT" 30, "WONK" 1;
-    margin-top: 1.3rem;
-  }
-  .plate {
-    position: relative;
-    margin: 2rem auto 0;
-    max-width: min(24rem, 94%);
-    padding: 5px;
-    border: 1px solid var(--c-line);
-    transform: rotate(1.6deg);
-    box-shadow: .22rem .32rem 0 color-mix(in srgb, var(--c-ink) 10%, transparent);
-  }
-  .plate::after {
-    content: "";
-    position: absolute;
-    top: -.5rem;
-    left: 39%;
-    width: 22%;
-    height: 1.1rem;
-    background: color-mix(in srgb, #e7d8b5 71%, transparent);
-    transform: rotate(-5deg);
-    clip-path: polygon(2% 0, 99% 0, 97% 25%, 100% 41%, 98% 69%, 100% 100%, 0 100%, 2% 72%, 0 51%, 2% 37%, 0 26%);
-  }
-  .imprint {
-    border-block: 1px solid var(--c-line);
-    padding-block: 1rem;
-    justify-content: space-between;
-    font-size: .875rem;
-  }
-  .imprint a {
-    display: flex;
-    align-items: center;
-    gap: .9rem;
-    margin-right: auto;
-    color: var(--c-ink);
-    font-weight: 600;
-  }
-  .sheet img { border-radius: 50%; object-fit: cover; flex: none; }
+  .chapters p, .author .proof, .next .proof, .return { color: var(--c-ember); }
+  .author:hover .proof, .return:hover { text-decoration: underline; text-underline-offset: .3rem; }
+  .author img { border-radius: 50%; object-fit: cover; flex: none; }
   .pixel { image-rendering: pixelated; }
-  .imprint small {
-    display: block;
-    font-size: .775rem;
-    color: var(--c-ink-soft);
-    margin-top: .12rem;
-    font-weight: 400;
-  }
-  .reading { margin-top: clamp(2rem, 5vw, 4rem); }
+  .reading { margin-top: clamp(2rem, 5.5vw, 5rem); }
   .brief {
     margin-bottom: 2rem;
     border-bottom: 1px solid var(--c-line);
   }
   .brief summary { cursor: pointer; padding-bottom: 1rem; color: var(--c-ember); }
   .brief[open] summary { padding-bottom: .25rem; }
-  aside { display: none; }
+  .index { display: none; }
   .prose {
+    counter-reset: chapter;
     min-width: 0;
     font-size: clamp(1.025rem, 1.5vw, 1.14rem);
     line-height: 1.8;
@@ -236,7 +153,35 @@ const toc = headings.filter((heading) => heading.depth === 2);
     scroll-margin-top: .5rem;
     font-weight: 530;
   }
-  .prose :global(h2) { line-height: 1.18; }
+  .prose :global(h2) {
+    position: relative;
+    counter-increment: chapter;
+    border-top: 1px solid var(--c-line);
+    padding-top: 1.25rem;
+    line-height: 1.18;
+  }
+  .prose :global(h2)::before {
+    content: "";
+    position: absolute;
+    top: -2px;
+    left: 0;
+    width: 2.8rem;
+    height: 3px;
+    background: var(--c-ember);
+  }
+  .prose:not(.numbered) :global(h2)::after {
+    content: counter(chapter, decimal-leading-zero) / "";
+    position: absolute;
+    top: -.52em;
+    right: 0;
+    padding-left: .55rem;
+    background: var(--c-surface);
+    font: italic 445 .63em/1 var(--font-display);
+    font-variant-numeric: tabular-nums;
+    white-space: nowrap;
+    color: var(--c-ember);
+    vertical-align: top;
+  }
   .prose :global(blockquote) { margin-right: 0; }
   .prose :global(pre) { max-width: 100%; border-radius: 2px; overflow-x: auto; }
   .prose :global(table) {
@@ -248,10 +193,18 @@ const toc = headings.filter((heading) => heading.depth === 2);
   .prose :global(figure img) { border-radius: 2px; }
   .signature {
     margin-top: 3.5rem;
-    max-width: 44rem;
-    border-top: 1px solid var(--c-line);
     color: var(--c-ink-soft);
   }
+  .end-mark {
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr) 3rem minmax(0, 1fr) auto;
+    gap: .75rem;
+    align-items: center;
+  }
+  .end-mark::before, .end-mark::after { content: ""; border-top: 3px double var(--c-line); }
+  .end-mark::before { grid-column: 2; grid-row: 1; }
+  .end-mark::after { grid-column: 4; grid-row: 1; }
+  .end-mark > :last-child { color: var(--c-ember); }
   .subjects {
     display: flex;
     gap: .5rem 1.2rem;
@@ -302,34 +255,37 @@ const toc = headings.filter((heading) => heading.depth === 2);
   .related { margin-top: clamp(2.5rem, 6vw, 5rem); }
   .related h2 { font-size: 2rem; margin-bottom: 1.65rem; font-weight: 480; }
   .related > div { display: grid; gap: 2.5rem 2rem; }
-  .imprint a:hover, .subjects a:hover, .next:hover h2, .margin > a:hover { color: var(--c-ember); }
+  .subjects a:hover, .next:hover h2, .margin > a:hover { color: var(--c-ember); }
   @media (prefers-reduced-motion: no-preference) {
     .next svg { transition: transform .5s var(--ease-out-expo); }
     .next:hover svg { transform: translateX(.5rem); }
   }
   @media (max-width: 63.999rem) {
-    .sheet { max-width: 44rem; }
+    .spread, .signature { max-width: 44rem; }
   }
   @media (max-width: 38rem) {
-    .imprint a { width: 100%; }
-    .imprint .proof { font-size: .65rem; }
-    .imprint { gap: .8rem .5rem; }
+    .end-mark { font-size: .61rem; letter-spacing: .04em; gap: .45rem; }
+    .author { gap: 1rem; }
+    .author img { width: 2.9rem; height: 2.9rem; }
     .prose > :global(p:first-of-type) { font-size: 1.14rem; }
   }
   @media (min-width: 44rem) {
     .related > div { grid-template-columns: repeat(3, minmax(0, 1fr)); }
   }
   @media (min-width: 64rem) {
-    .spread {
+    .spread, .signature {
       display: grid;
-      grid-template-columns: minmax(0, 62%) minmax(0, 1fr);
-      column-gap: clamp(3rem, 6vw, 6rem);
+      grid-template-columns: 5.5rem minmax(0, 1fr) clamp(3rem,5vw,5rem) minmax(0, 24%);
     }
-    .plate { margin: 0; max-width: 98%; }
-    .imprint { gap: 2rem; }
+    .prose, .signature > * { grid-column: 2; }
+    .prose:not(.numbered) :global(h2)::after {
+      top: 1.3rem;
+      right: calc(100% + 1.7rem);
+      padding: 0;
+      font-size: 2.1rem;
+    }
     .return, .brief { display: none; }
-    .signature { width: 62%; }
-    aside { display: block; }
+    .index { display: block; grid-column: 4; }
     .margin {
       position: sticky;
       top: calc(var(--nav-height, 4.75rem) + 2rem);
@@ -344,9 +300,18 @@ const toc = headings.filter((heading) => heading.depth === 2);
       margin-bottom: .8rem;
       padding: 4px;
     }
-    .margin > a { margin-left: 4px; }
+    .chapters p {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding-block: .5rem .75rem;
+      border-block: 3px double var(--c-line);
+    }
+    .chapters :global(li + li) { border-top: 1px dashed var(--c-line); }
+    .chapters :global(a[data-section]) { padding-block: .58rem; }
+    .margin > a { display: inline-block; margin-left: 4px; padding-block: .5rem; }
   }
-  @media (min-width: 82rem) and (max-width: 99rem) {
+  @media (min-width: 82rem) and (max-width: 90rem) {
     .prose :global(.note) {
       float: none;
       width: auto;
@@ -358,11 +323,12 @@ const toc = headings.filter((heading) => heading.depth === 2);
     }
   }
   @media print {
-    :global(#site-nav), :global(body > footer), .reading-rule, aside, .brief, .afterword, .return { display: none; }
+    :global(.skip-link), :global(#site-nav), :global(body > footer), .reading-rule, .index, .brief, .afterword, .return { display: none; }
     :global(html), :global(body) {
       --c-ink: #171716;
       --c-ink-soft: #36342f;
       --c-line: #aaa;
+      --c-ink-faint: #45433e;
       --c-ember: #84221b;
       --c-surface: white;
       --c-surface-raised: white;
@@ -370,10 +336,25 @@ const toc = headings.filter((heading) => heading.depth === 2);
     }
     .prose :global(.astro-code span) { color: var(--c-ink) !important; }
     .sheet { width: auto; padding-top: 0; }
-    .spread { display: block; }
-    .prose :global(pre) { white-space: pre-wrap; }
-    .prose :global(h2) { break-after: avoid; }
-    .plate { width: 13rem; transform: none; box-shadow: none; margin-block: 1rem; }
+    .spread, .signature { width: auto; max-width: none; display: block; margin-top: 1.1rem; }
+    .signature { break-inside: avoid; }
+    .prose { font-size: 11pt; line-height: 1.55; }
+    .prose :global(pre) { white-space: pre-wrap; overflow: visible; font-size: 9pt; }
+    .prose :global(table) { display: table; table-layout: fixed; font-size: 9pt; }
+    .prose :global(:is(th,td)) { min-width: 0; padding: .4rem; }
+    .prose :global(:is(h2,h3,h4)) { break-after: avoid; }
+    .prose :global(h2) { font-size: 17pt; margin-top: 1.5rem; padding-top: .9rem; }
+    .prose :global(blockquote) {
+      margin: 1rem 0;
+      border-left: 2px solid var(--c-ember);
+      padding-left: .8rem;
+      font-size: 13pt;
+      break-inside: avoid;
+    }
+    .prose :global(blockquote)::before, .prose :global(blockquote)::after { display: none; }
+    .prose :global(ul) { list-style: disc; }
+    .prose :global(ul > li)::before, .prose :global(h2)::before,
+    .prose:not(.numbered) :global(h2)::after { display: none; }
   }
 </style>
 
