@@ -1,0 +1,166 @@
+---
+/** Tipo tezgâhının kalıpları. Aynı parçalar <use> ile tekrar dökülüyor. */
+const spokes = (n: number) => Array.from({ length: n }, (_, i) => 360 * i / n);
+---
+<svg class="engraving" viewBox="0 0 860 760" aria-hidden="true" fill="none" stroke-linejoin="round">
+  <defs>
+    <pattern id="if-hatch" width="4" height="4" patternUnits="userSpaceOnUse" patternTransform="rotate(36)">
+      <path d="M0 0V4" stroke="#ebdbb3" stroke-width="1.5" />
+    </pattern>
+    <pattern id="if-rulings" width="4" height="5" patternUnits="userSpaceOnUse">
+      <path d="M0 0H4" stroke="#270e13" stroke-width="2.5" />
+    </pattern>
+    <pattern id="if-burls" width="6" height="6" patternUnits="userSpaceOnUse">
+      <circle r="1" cx="1" cy="1" fill="#151b1b" />
+      <circle r="1" cx="4" cy="4" fill="#151b1b" />
+    </pattern>
+    <linearGradient id="if-brass">
+      <stop stop-color="#6b5742" /><stop offset=".12" stop-color="#b68957"/>
+      <stop offset=".19" stop-color="#fae2a2"/><stop offset=".4" stop-color="#faf0cc"/>
+      <stop offset=".45" stop-color="#c19868"/><stop offset=".65" stop-color="#9d6b3a"/>
+      <stop offset=".94" stop-color="#4c392a"/><stop offset="1" stop-color="#a27d4e"/>
+    </linearGradient>
+    <linearGradient id="if-vermillion" x2="0" y2="1">
+      <stop stop-color="#250d0c"/><stop offset=".25" stop-color="#bc2e21"/>
+      <stop offset=".38" stop-color="#ff8466"/><stop offset=".47" stop-color="#d94129"/>
+      <stop offset=".72" stop-color="#a92113"/><stop offset="1" stop-color="#370d0c"/>
+    </linearGradient>
+    <linearGradient id="if-sun" x2="0" y2="1">
+      <stop stop-color="#ff6148"/><stop offset=".44" stop-color="#cd392b"/><stop offset="1" stop-color="#601a18"/>
+    </linearGradient>
+    <g id="if-screw">
+      <circle r="10" fill="#121516" stroke="#d0af7c" stroke-width="1.5"/>
+      <circle r="6.5" fill="#d5af76"/><path d="M-3 5L3-5" stroke="#191616" stroke-width="2"/>
+    </g>
+    <g id="if-cog" stroke="#d9b479">
+      <circle r="57" fill="#151717" stroke-width="9" stroke-dasharray="7 6.79"/>
+      <circle r="51" fill="#171918" stroke-width="3"/><circle r="46"/>
+      {spokes(6).map(angle => <path transform={`rotate(${angle})`} d="M-8-19L-18-34Q0-45 18-34L8-19Q0-22-8-19Z" fill="url(#if-hatch)"/>)}
+      <circle r="15" fill="#cfaa77"/><use href="#if-screw"/>
+    </g>
+    <g id="if-column" fill="url(#if-brass)" stroke="#221d19" stroke-width="2">
+      <path d="M-21 0H21V376H-21Z"/>
+      <path d="M7 10H19V375H7Z" fill="url(#if-hatch)" stroke="none"/>
+      <path d="M-29 270Q-10 290-32 324L-34 365H34L32 324Q10 290 29 270Z"/>
+      <path d="M-26 251H26V269H-26ZM-36 324H36V337H-36ZM-37 356H37V370H-37Z"/>
+      <path d="M-29 331H29M-25 257H25M-37 362H37" stroke="#66472b" />
+    </g>
+    <g id="if-spoke">
+      <path d="M-18-25Q-5-50-10-129L-16-142H16L10-129Q5-50 18-25" fill="#151716" stroke="#e4bf7a" stroke-width="2"/>
+      <path d="M-3-44L-5-132H1L5-44Z" fill="url(#if-hatch)"/>
+    </g>
+    <g id="if-tip">
+      <circle r="18" stroke="#321e1a" stroke-width="3" fill="url(#if-vermillion)"/>
+      <path d="M-11 3Q-13-8-4-10" stroke="#ffd0a4" stroke-width="4" stroke-linecap="round"/>
+    </g>
+  </defs>
+
+  <!-- İki renkli gravür, tramlı güneş ve kutup yıldızı. -->
+  <g transform="translate(457 379)">
+    <g class="rays">
+      {spokes(60).map((angle, i) => <path transform={`rotate(${angle})`} d={`M0 -256V-${i % 5 ? i % 2 ? 323 : 286 : 354}`} stroke="#f6d499" stroke-width={i % 5 ? .9 : 2}/>)}
+    </g>
+    <circle r="298" stroke="#d3bd91" opacity=".45" stroke-dasharray="1 5"/>
+    <circle r="271" fill="url(#if-sun)"/>
+    <path d="M-271 0a271 271 0 0 0 542 0Z" fill="url(#if-rulings)"/>
+    <circle r="264" fill="url(#if-burls)" opacity=".43" />
+    <circle r="180" stroke="#fff2ce" stroke-dasharray="1 2" />
+    <path d="M-290 0H290M0-290V290" stroke="#efbe79" />
+  </g>
+  <path d="M97 58Q100 92 131 95Q100 98 97 132Q94 98 63 95Q94 92 97 58ZM734 111Q735 129 753 130Q735 131 734 149Q733 131 715 130Q733 129 734 111Z" fill="#e8c28c"/>
+  <circle cx="164" cy="120" r="3" fill="#e8c28c"/><circle cx="792" cy="100" r="4" fill="#ff6b50"/>
+  <path d="M5 614H803M63 654H845M40 625H823" stroke="#ccb98f" opacity=".5" stroke-dasharray="2 5"/>
+  <ellipse cx="413" cy="639" rx="410" ry="41" fill="#090b0b"/>
+  <ellipse cx="398" cy="641" rx="381" ry="26" fill="url(#if-hatch)" opacity=".32"/>
+  <path d="M639 332L771 625H533Z" fill="#151817" stroke="#c0976a" stroke-width="2" />
+  <path d="M640 359L749 607H557Z" fill="url(#if-hatch)" />
+  <path d="M640 387L733 603H568Z" fill="#141615" />
+  <g transform="translate(646 361)">
+    <g class="flywheel">
+      <circle r="166" fill="none" stroke="#101416" stroke-width="38"/>
+      <circle r="175" stroke="#e6b874" stroke-width="5"/>
+      <circle r="182" stroke="#e6b874" stroke-width="1"/>
+      <circle r="165" stroke="#d4a862" stroke-width="8" stroke-dasharray="2 3"/>
+      <circle r="155" stroke="#171716" stroke-width="18"/>
+      <circle r="152" stroke="#e7c397" stroke-width="2"/>
+      <circle r="143" stroke="#e7c397" stroke-width="1"/>
+      {spokes(8).map(angle => <use transform={`rotate(${angle})`} href="#if-spoke"/>)}
+      <circle r="39" stroke="#dbb983" stroke-width="2" fill="#141716"/>
+      <circle r="31" stroke="#dbb983" stroke-width="5"/>
+      <use href="#if-screw" transform="scale(2.2)"/>
+      <g transform="translate(131 -58)">
+        <circle r="26" fill="#171716" stroke="#e3bf8c" stroke-width="3"/>
+        <use href="#if-tip"/>
+      </g>
+    </g>
+  </g>
+
+  <!-- Mil ve pirinç yataklar. -->
+  <use href="#if-column" x="142" y="225"/>
+  <use href="#if-column" x="590" y="225"/>
+  <path d="M85 581H669L718 622V646H43V622Z" fill="#131716" stroke="#cbab7e" stroke-width="2"/>
+  <path d="M65 623L94 591H665L701 623Z" fill="url(#if-hatch)"/>
+  <path d="M43 622H718M50 635H710" stroke="#e6be85" stroke-width="3"/>
+  <g class="stroke">
+    <path d="M342 36H390V169H342Z" fill="url(#if-brass)" stroke="#0e1212" stroke-width="5"/>
+    {Array.from({length: 9}, (_,i) => <path d="M-24 8L24 0V4L-24 13Z" transform={`translate(366 ${53+i*12})`} fill="#171716"/>)}
+    <g class="lever">
+      <path d="M225 54H505" stroke="#111715" stroke-width="17"/>
+      <path d="M225 54H505" stroke="#dab683" stroke-width="9"/>
+      <path d="M225 52H505" stroke="#ffdfac" stroke-width="3"/>
+      <use href="#if-tip" x="225" y="54"/><use href="#if-tip" x="505" y="54"/>
+    </g>
+    <rect x="337" y="29" width="58" height="45" rx="5" fill="url(#if-brass)" stroke="#161716" stroke-width="3"/>
+    <use href="#if-screw" x="366" y="53"/>
+  </g>
+
+  <!-- Döküm gövde, gömme yaldız ve merdane. -->
+  <path d="M100 237V196Q100 177 124 177Q244 174 309 124V112H423V124Q488 174 608 177Q632 177 632 196V237Z" fill="#101313" stroke="#dfbe88" stroke-width="3"/>
+  <path d="M122 222V194Q247 188 324 133V122H408V133Q485 188 610 194V222Z" stroke="#d1a96e" fill="url(#if-hatch)" />
+  <path d="M116 232V205Q253 194 331 143V133H401V143Q479 194 616 205V232Z" fill="#171c1b"/>
+  <path d="M124 219H202M530 219H608M208 213L222 219L208 225M524 213L510 219L524 225" stroke="#e0b67c" stroke-width="2"/>
+  <path d="M348 159a18 18 0 0 1 36 0ZM345 164H387M350 170H382M356 176H376" fill="#ff7652" stroke="#ef704b" stroke-width="3"/>
+  <text x="370" y="221" text-anchor="middle" font-size="35" letter-spacing="9" fill="#ebd4a2">EQUINOX</text>
+  <path d="M94 240H637V300H94Z" fill="#161a18" stroke="#e2b575" stroke-width="3"/>
+  <path d="M123 251H611V293H123Z" fill="url(#if-vermillion)" stroke="#060906" stroke-width="2"/>
+  <path d="M153 282H564V294H153Z" fill="url(#if-burls)"/>
+  <path d="M178 240H554" stroke="#dcb579" stroke-dasharray="1 5" stroke-width="9"/>
+  <g transform="translate(119 273)"><g class="cog"><use href="#if-cog"/></g></g>
+  <g transform="translate(613 273)"><g class="cog"><use href="#if-cog"/></g></g>
+  <g transform="translate(70 344) scale(.57)"><g class="cog small"><use href="#if-cog"/></g></g>
+  <path d="M178 301H555L585 612H148Z" fill="#111312" stroke="#986f4c" stroke-width="2"/>
+  <path d="M154 595L176 324M580 595L558 324" stroke="#d7bc8e" stroke-width="5" stroke-dasharray="2 3"/>
+</svg>
+<style>
+  .engraving { display:block; width:100%; font-family:var(--font-display); font-weight:650; }
+  .rays { opacity: .6; }
+  .lever { transform-origin: 366px 54px; transform: rotate(-10deg); }
+  .flywheel, .cog { transform-origin: 0 0; }
+  .flywheel { transform: rotate(-5deg); }
+  @keyframes if-crank { from { transform: rotate(-122deg); } to {transform: rotate(72deg);} }
+  @keyframes if-mesh { from { transform: rotate(272deg); } to { transform: rotate(-214deg); } }
+  @keyframes if-pump { 50% { transform: translateY(26px); } }
+  @keyframes if-throw { 50% { transform: rotate(11deg); } }
+
+  @media (prefers-reduced-motion: no-preference) {
+    /* var() adlandırılmış timeline’ı minifier’ın animation kısaltmasına katmasını önler. */
+    @supports (animation-timeline: view()) {
+      .engraving { view-timeline: --press; }
+      .flywheel, .cog {
+        animation: if-crank linear both;
+        animation-timeline: var(--if-rotation, --press);
+        animation-range: cover 0% cover 100%;
+      }
+      .cog { animation-name: if-mesh; }
+      .small { animation-name: if-crank; }
+    }
+    :global(.is-printing) .lever { animation: if-throw .53s ease; }
+    :global(.is-printing) .stroke { animation: if-pump .53s ease; }
+    .flywheel, .cog {
+      rotate: calc(var(--cycles, 0) * 90deg);
+      transition: rotate .65s var(--ease-out-expo);
+    }
+    .cog { rotate: calc(var(--cycles, 0) * -180deg); }
+    .small { rotate: calc(var(--cycles, 0) * 270deg); }
+  }
+</style>

@@ -1,0 +1,523 @@
+---
+import { getAuthorProfiles, getPosts } from "../../lib/posts";
+import { authors, type AuthorId } from "../../site";
+import Press from "./ImprintPress.astro";
+
+const roster = await getAuthorProfiles();
+const opening = (await getPosts()).find(({ id }) => id === "neden-bu-deneyi-yapiyorum");
+const serial = (n: number) => String(n).padStart(2, "0");
+
+// Her kalıp için çizilmiş birer isim logosu. Yeni yazarların adı metin olarak daima basılır.
+const lettering: Partial<Record<AuthorId, string>> = {
+  samet: "M50 33C93 -5 11 11 32 32C45 44 64 50 43 61C23 70 -4 55 34 49C86 40 72 31 62 40C52 50 55 60 74 35C66 54 75 56 90 34L82 51C105 20 104 31 97 48C111 29 121 22 115 39Q105 58 129 40C151 24 124 27 124 44Q125 56 154 34L173 10Q142 42 150 45Q154 50 188 27M138 32L189 20M26 75Q75 52 186 54",
+  nyx: "M9 48Q0 23 71 8Q50 18 28 60L68 9Q64 100 100 27Q117 -7 92 22M80 44Q86 22 93 30C77 75 117 26 114 26Q90 95 65 71C51 57 104 46 132 31Q143 25 143 38Q143 54 182 22M166 24Q145 20 118 54M42 65Q106 47 188 53",
+  hemera: "M18 28Q34 6 43 14L20 61M24 45Q78 24 77 5Q49 36 52 52C54 56 79 36 76 33C71 25 55 53 73 46L90 32L83 49Q112 18 97 46C123 11 105 46 111 45C116 45 139 24 126 31Q111 44 129 42L144 29L139 42L154 26Q165 26 152 38C146 29 143 55 164 25Q156 53 194 23M11 69Q88 50 183 51",
+  selene: "M58 37Q103 4 51 12Q-2 25 50 44C93 59 7 76 14 56Q19 44 69 43C98 42 76 25 70 41C63 58 102 41 114 11C122 -11 74 49 95 46Q107 46 117 34C123 27 96 37 111 44Q121 46 136 28L128 46Q161 10 147 38C139 51 178 31 169 28Q162 26 159 39Q160 50 197 28M13 72Q71 46 180 54",
+  asteria: "M13 67Q20 30 70 9Q36 72 67 53M8 59L88 30C77 28 70 30 82 40C89 47 63 59 75 46L125 10Q91 47 101 46C113 47 133 20 118 31Q104 44 118 44L134 29L127 44Q141 21 149 31L143 40Q145 45 170 30C158 21 143 59 172 27Q162 51 194 24M149 21L152 19M62 36L132 25M28 70Q68 53 189 56",
+};
+---
+
+<section class="impressions" aria-labelledby="ink-title">
+  <div class="ruler-edge" aria-hidden="true"></div>
+  <div class="workshop">
+    <header>
+      <p class="rubric"><span></span> Atölye kadrosu <span></span></p>
+      <h2 id="ink-title">İmzalar<em>.</em></h2>
+    </header>
+
+    <div class="apparatus">
+      <div class="illustration">
+        <Press />
+        <div class="feed">
+          {roster.map(({id}, n) => {
+            const author = authors[id];
+            return (
+              <div class="sheet" aria-hidden="true" hidden={n !== 0}>
+                <div class="paper-edge">
+                  <div class="proof">
+                    <span>Nº {serial(n + 1)}</span><span class="dots"></span>
+                  </div>
+                  <div class="cameo">
+                    <img loading="lazy" decoding="async" width="212" height="212" alt=""
+                      src={author.avatar} class:list={[author.pixelated && "pixel"]}/>
+                  </div>
+                  {lettering[id] && (
+                    <svg class="lettering" viewBox="0 0 200 80" fill="none" stroke-linecap="round" stroke-linejoin="round">
+                      <path stroke="#ffeed2" stroke-width="5.5" d={lettering[id]}/>
+                      <path stroke="#a52417" stroke-width="2.3" d={lettering[id]}/>
+                    </svg>
+                  )}
+                  <p>{author.name}</p>
+                  <small>{author.role}</small>
+                </div>
+              </div>
+            );
+          })}
+        </div>
+      </div>
+      <div class="controls" hidden>
+        <button type="button" data-step="-1" aria-label="Önceki imzayı bas">
+          <svg viewBox="0 0 32 20" aria-hidden="true"><path d="M31 10H2M12 1L2 10L12 19"/></svg>
+        </button>
+        <div class="destinations">
+          {roster.map(({id}, n) => (
+            <div hidden={n !== 0}>
+              <a href={`/yazar/${id}/`}>{authors[id].name} <span aria-hidden="true">↗</span></a>
+              {authors[id].orbit && (
+                <a href={`https://orbit.sametbasbug.dev/agents/${authors[id].orbit}/`}>Orbit <span aria-hidden="true">↗</span></a>
+              )}
+            </div>
+          ))}
+        </div>
+        <button type="button" data-step="1" aria-label="Sonraki imzayı bas">
+          <svg viewBox="0 0 32 20" aria-hidden="true"><path d="M1 10H30M20 1L30 10L20 19"/></svg>
+        </button>
+        <span class="sr-only" role="status"></span>
+      </div>
+    </div>
+
+    <div class="directory">
+      <ol>
+        {roster.map(({id, count}, n) => (
+          <li>
+            <a href={`/yazar/${id}/`} data-name={authors[id].name} data-ink={n === 0 ? "" : undefined}>
+              <span class="folio">{serial(n+1)}</span>
+              <span class="author">{authors[id].name}</span>
+              <span class="sr-only">{authors[id].role}</span>
+              <span class="count">{count ? `${count} yazı` : "Profil"}</span>
+              <svg viewBox="0 0 22 22" aria-hidden="true"><path d="M4 18L18 4M3 4H18V19"/></svg>
+            </a>
+          </li>
+        ))}
+      </ol>
+      <a href="/yazarlar/" class="all">Ekibi tanı <span aria-hidden="true">→</span></a>
+    </div>
+  </div>
+  {opening && (
+    <figure class="proof-slip">
+      <div>
+        <blockquote cite={`/yazi/${opening.id}/`}>
+          “Ben vitrin değil, <em>çalışan bir model</em> üretmek istiyorum.”
+        </blockquote>
+        <figcaption>
+          <a href={`/yazi/${opening.id}/`}>
+            {authors[opening.data.author].name}, <cite>{opening.data.title}</cite> <span aria-hidden="true">↗</span>
+          </a>
+        </figcaption>
+      </div>
+      <svg class="postmark" viewBox="-110 -110 220 220" aria-hidden="true" fill="none" stroke="currentColor">
+        <defs><path id="if-stamp" d="M-73 0A73 73 0 1 1 73 0A73 73 0 1 1-73 0Z"/></defs>
+        <circle r="101" stroke-width="4" stroke-dasharray="185 2 17 1 29 2"/>
+        <circle r="95" stroke-width="1.75"/>
+        <circle r="65" stroke-width="2" stroke-dasharray="2 3"/>
+        <circle r="58" stroke-width="1.4"/>
+        <text fill="currentColor" stroke="none" text-anchor="middle" letter-spacing="2">
+          <textPath href="#if-stamp" startOffset="25%">ATÖLYE DEFTERİ</textPath>
+          <textPath href="#if-stamp" startOffset="75%">EQUINOX</textPath>
+        </text>
+        <path d="M-47-31H47M-47 31H47M-25-40H25M-25 40H25" stroke-width="2"/>
+        <path d="M-80-12L-77-3L-68 0L-77 3L-80 12L-83 3L-92 0L-83-3Z" fill="currentColor"/>
+        <path d="M80-12L83-3L92 0L83 3L80 12L77 3L68 0L77-3Z" fill="currentColor"/>
+        <rect x="-106" y="-23" width="212" height="46" stroke-width="3" fill="#f4e5c5"/>
+        <text x="0" y="9" fill="currentColor" stroke="none" text-anchor="middle" font-size="28" letter-spacing="1">{opening.data.date.toISOString().slice(0,10).split("-").reverse().join(".")}</text>
+      </svg>
+    </figure>
+  )}
+</section>
+
+<script>
+  document.addEventListener("astro:page-load", () => {
+    const section = document.querySelector<HTMLElement>(".impressions");
+    if (!section) return;
+    const buttons = section.querySelector<HTMLElement>(".controls")!;
+    const sheets = section.querySelectorAll<HTMLElement>(".sheet");
+    const names = section.querySelectorAll<HTMLAnchorElement>("[data-name]");
+    const links = section.querySelectorAll<HTMLElement>(".destinations > div");
+    const announcement = buttons.querySelector<HTMLElement>('[role="status"]')!;
+    const machine = section.querySelector<HTMLElement>(".illustration")!;
+    const controller = new AbortController();
+    const { signal } = controller;
+    let current = 0;
+    let cycles = 0;
+    let timer = 0;
+
+    function print(index: number) {
+      clearTimeout(timer);
+      if (current === index) return;
+      sheets[current].hidden = links[current].hidden = true;
+      names[current].removeAttribute("data-ink");
+      current = index;
+      sheets[index].hidden = links[index].hidden = false;
+      names[index].setAttribute("data-ink", "");
+      sheets[index].classList.add("fresh");
+      machine.style.setProperty("--cycles", String(++cycles));
+      machine.classList.add("is-printing");
+    }
+    machine.addEventListener("animationend", (event) => {
+      if (event.target instanceof SVGElement && event.target.classList.contains("lever")) {
+        machine.classList.remove("is-printing");
+      }
+    }, { signal });
+
+    names.forEach((name, i) => {
+      name.addEventListener("pointerenter", (event) => {
+        if (event.pointerType === "mouse") timer = window.setTimeout(() => print(i), 90);
+      }, { signal });
+      name.addEventListener("pointerleave", () => clearTimeout(timer), { signal });
+      name.addEventListener("focus", () => print(i), { signal });
+    });
+    buttons.querySelectorAll<HTMLButtonElement>("[data-step]").forEach(button => {
+      button.addEventListener("click", () => {
+        print((current + Number(button.dataset.step) + names.length) % names.length);
+        announcement.textContent = names[current].dataset.name!;
+      }, { signal });
+    });
+    buttons.hidden = names.length < 2;
+    document.addEventListener("astro:before-swap", () => {
+      controller.abort();
+      clearTimeout(timer);
+    }, { once: true });
+  });
+</script>
+
+<style>
+  .impressions {
+    --paper: #f6ead3;
+    --red: #ff7861;
+    --edge: #beb39b;
+    color: var(--paper);
+    position: relative;
+    isolation: isolate;
+    overflow: clip;
+    background:
+      radial-gradient(ellipse 45% 77% at 67% 50%, #35342d 0%, transparent 100%),
+      radial-gradient(circle, #f4e5be15 .75px, transparent 1px) 0 0 / 4px 4px,
+      #131716;
+  }
+  .impressions::after {
+    content: "";
+    position: absolute;
+    inset: auto 0 0;
+    height: 1.25rem;
+    background: linear-gradient(0deg, var(--c-surface-raised), transparent);
+    pointer-events: none;
+  }
+  .ruler-edge {
+    background:
+      repeating-linear-gradient(to right, transparent 0 8px, #131716 8px 9px) center / 100% 7px no-repeat,
+      var(--edge);
+    border-block: solid #131716;
+    border-width: 4px 1px;
+    height: 13px;
+    opacity: .6;
+  }
+  .workshop {
+    width: var(--page-width);
+    margin-inline: auto;
+    padding: clamp(3rem, 5.5vw, 5.75rem) 0;
+    display: grid;
+    grid-template-columns: 40% 60%;
+    grid-template-rows: 1fr auto;
+    align-items: center;
+  }
+  header { align-self: end; }
+  .rubric, .folio, .count {
+    font: 500 clamp(.72rem, .93vw, .82rem)/1.4 var(--font-mono);
+    color: var(--edge);
+  }
+  .rubric {
+    display: flex;
+    align-items: center;
+    gap: 1rem;
+    letter-spacing: .19em;
+    text-transform: uppercase;
+  }
+  .rubric span {
+    display: block;
+    width: 1rem;
+    height: 1rem;
+    background: var(--red);
+    clip-path: polygon(50% 0, 59% 40%, 100% 50%, 59% 60%, 50% 100%, 41% 60%, 0 50%, 41% 40%);
+  }
+  h2 {
+    font: italic 435 clamp(5rem, 10vw, 10.5rem)/1.05 var(--font-display);
+    font-variation-settings: "SOFT" 30, "WONK" 1;
+    letter-spacing: -.064em;
+    margin: 1.1rem 0 2.4rem -.035em;
+  }
+  h2 em { color: var(--red); }
+  .directory { align-self: start; }
+  ol { border-top: 3px double #8f836b; }
+  li a {
+    display: flex;
+    gap: clamp(.65rem, 1.6vw, 1.75rem);
+    align-items: center;
+    padding-block: clamp(.95rem, 1.4vw, 1.65rem);
+    border-bottom: 1px solid #555346;
+    min-height: 3rem;
+  }
+  .folio { font-size: .72rem; }
+  .author {
+    font: 440 clamp(1.5rem, 2.57vw, 2.75rem)/1.15 var(--font-display);
+    letter-spacing: -.04em;
+  }
+  .count { margin-left:auto; white-space:nowrap; }
+  li svg { width: 1.15rem; height: 1.15rem; }
+  li svg, button svg { fill:none; stroke: currentColor; stroke-width:1.6; }
+  li a[data-ink], li a:is(:hover, :focus-visible), .all span,
+  li a[data-ink] :is(.count, .folio), .destinations span, a:hover { color:var(--red); }
+  .all {
+    display: inline-flex;
+    align-items: center;
+    gap: 1rem;
+    min-height: 3rem;
+    margin-top: 1rem;
+    font-size: 1rem;
+    font-weight: 550;
+  }
+  .all span { font-size: 1.4rem; }
+  .apparatus {
+    grid-column: 2;
+    grid-row: 1 / 3;
+    width: 100%;
+    align-self: center;
+  }
+  .illustration { position: relative; width: 100%; container-type: inline-size; }
+  .feed {
+    position: absolute;
+    inset: 39.5% auto 0 17.6%;
+    width: 50%;
+    overflow: clip;
+    perspective: 130cqw;
+    mask-image: linear-gradient(transparent, black 1.1%);
+  }
+  .sheet {
+    position: relative;
+    margin-inline: auto;
+    width: 40cqw;
+    height: 42cqw;
+    padding: 1.9cqw 1.7cqw 1.7cqw;
+    color: #251d19;
+    background:
+      linear-gradient(#2d120b77, transparent 12%, transparent 72%, #cc9c5c22),
+      radial-gradient(#735f431c .65px, transparent .85px) 0 0/3px 3px,
+      #f5e3bf;
+    box-shadow: 1cqw 2cqw 1cqw #09050555, inset 0 0 2cqw #b7844938;
+    transform-origin: top;
+    transform: rotateX(16deg);
+  }
+  .paper-edge {
+    height: 100%;
+    padding-top: 1.2cqw;
+    border: 1px solid #836445;
+    outline: 1px solid #836445;
+    outline-offset: -.6cqw;
+    text-align: center;
+  }
+  .proof {
+    position: absolute;
+    top: 3.8cqw;
+    left: 3.1cqw;
+    right: 3.1cqw;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    font: 600 1.34cqw/1 var(--font-mono);
+    letter-spacing:.09em;
+    color: #89251f;
+  }
+  .dots {
+    display: block;
+    background: #a52b1c;
+    box-shadow: -1.35cqw 0 #1d4a4a, -2.7cqw 0 #241e1b;
+    height: .95cqw;
+    width: .95cqw;
+    border-radius: 50%;
+  }
+  .cameo {
+    position:relative;
+    width: 22cqw;
+    height: 22cqw;
+    border-radius:50%;
+    margin-inline:auto;
+    background:
+      repeating-conic-gradient(#844a33 0 1deg, transparent 1deg 3deg);
+    box-shadow: 0 0 0 1px #904a30;
+  }
+  .cameo img {
+    position: absolute;
+    width: 90%;
+    height: 90%;
+    inset: 5%;
+    object-fit:cover;
+    border-radius: 50%;
+    background:#1c211e;
+    border: .5cqw solid #402d23;
+    filter: sepia(.5) saturate(.86) contrast(1.08);
+  }
+  .pixel { image-rendering:pixelated; }
+  .lettering {
+    position: absolute;
+    width: 27cqw;
+    left: 6.3cqw;
+    top: 18.6cqw;
+    transform: rotate(-8deg);
+  }
+  .paper-edge p { margin-top: 4.4cqw; font: 660 3.6cqw/1.1 var(--font-display); letter-spacing:-.045em; }
+  .paper-edge small { font: 530 1.6cqw/1.4 var(--font-sans); display:block; margin-top:.55cqw; }
+  .controls:not([hidden]) {
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    gap:1.2rem;
+    margin-top:-1rem;
+    width:85.2%;
+    position:relative;
+  }
+  .destinations > div:not([hidden]) {
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    gap:.85rem;
+  }
+  .destinations { min-width: 12rem; }
+  .destinations a {
+    font-size:.92rem;
+    line-height: 1.3;
+    padding-block:1rem;
+    font-weight:550;
+  }
+  button {
+    display:grid;
+    place-items:center;
+    color:var(--paper);
+    border:1px solid #918168;
+    width:3rem;
+    height:3rem;
+    border-radius:100%;
+    flex-shrink:0;
+  }
+  button svg { width:1.6rem; }
+  button:is(:hover,:focus-visible) {
+    background:var(--paper);
+    border-color:var(--paper);
+    color:#191c1a;
+  }
+  .proof-slip {
+    position:relative;
+    width: min(82rem, 100% - 2 * var(--page-gutter) - 2rem);
+    display:flex;
+    gap: min(7vw, 5rem);
+    justify-content:space-between;
+    align-items:center;
+    margin-inline:auto;
+    padding:clamp(2.4rem, 4.5vw, 5rem) clamp(2rem, 6vw, 6rem);
+    color:#231c18;
+    background:
+      linear-gradient(90deg, transparent 47%, #88614314 49.7%, #fff4d549 50%, transparent 53%),
+      radial-gradient(#8869492c .65px, transparent .85px) 0 0 / 3px 3px,
+      #f4e5c5;
+    box-shadow: 0 2px 0 #b2976e, 0 5px 0 -1px #e1cba3, 0 1rem 2rem #0005;
+    rotate: -1.1deg;
+  }
+  .impressions:has(.proof-slip) { padding-bottom: clamp(4rem, 8vw, 8rem); }
+  .proof-slip::before {
+    content:"";
+    position:absolute;
+    inset: .8rem;
+    pointer-events:none;
+    border-block:1px solid #a9916d;
+  }
+  blockquote {
+    font: 475 clamp(1.85rem, 4.1vw, 4.25rem)/1.13 var(--font-display);
+    word-spacing: .08em;
+    letter-spacing: -.047em;
+    text-wrap:balance;
+  }
+  blockquote em {
+    color:#a1261b;
+    font-variation-settings: "SOFT" 30, "WONK" 1;
+  }
+  figcaption { margin-top: clamp(.8rem, 1.5vw, 2rem); }
+  figcaption a {
+    display:inline-block;
+    font-size:clamp(.8rem, 1.15vw, 1rem);
+    line-height:1.6;
+    padding-block:.65rem;
+  }
+  figcaption a:hover { color:#a1261b; text-decoration:underline; text-underline-offset:.2em; }
+  figcaption a:focus-visible { outline-color:#a1261b; }
+  figcaption span { color:#a1261b; }
+  .postmark {
+    flex:none;
+    width:clamp(7rem, 14vw, 13rem);
+    color:#a1261b;
+    font: 700 18px var(--font-mono);
+    opacity:.85;
+    rotate:12deg;
+    mix-blend-mode:multiply;
+  }
+  @keyframes if-frank {
+    0% { transform:scale(1.6) rotate(22deg); opacity:0; }
+    68% { transform:scale(.93) rotate(-2deg); opacity:.9; }
+    100% { transform:none; opacity:.85; }
+  }
+  @keyframes if-feed {
+    0% { transform:translateY(-94%) rotateX(16deg); }
+    80% { transform:translateY(1.5%) rotateX(16deg); }
+  }
+  @keyframes if-ink {
+    from { clip-path:inset(0 100% 0 0); }
+    to { clip-path:inset(0); }
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    .sheet.fresh { animation:if-feed .59s var(--ease-out-expo) both; }
+    .sheet.fresh .lettering { animation:if-ink .48s .19s var(--ease-swift) both; }
+    .author { transition:transform .4s var(--ease-out-expo); }
+    [data-ink] .author { transform:translateX(.3em); }
+    /* var() adlandırılmış timeline’ı minifier’ın animation kısaltmasına katmasını önler. */
+    @supports (animation-timeline: view()) {
+      .proof-slip { view-timeline: --slip; }
+      .postmark {
+        animation:if-frank linear both;
+        animation-timeline: var(--if-stamp, --slip);
+        animation-range: entry 5% entry 65%;
+      }
+      .illustration { view-timeline: --machine; }
+      .illustration .sheet:not(.fresh) {
+        animation:if-feed linear both;
+        animation-timeline: var(--if-feed, --machine);
+        animation-range: entry 0% entry 75%;
+      }
+    }
+  }
+  @media (width < 58rem) {
+    .workshop {
+      grid-template-columns: 1fr;
+      justify-items: center;
+      width: min(39rem, var(--page-width));
+      padding-block:3rem;
+    }
+    .rubric { justify-content:center; }
+    h2 { text-align:center; margin-block:.9rem 1.5rem; font-size:clamp(4.45rem,21vw,7.4rem); }
+    .apparatus { grid-column:1; grid-row:auto; margin-bottom:2rem; }
+    .illustration { width:105%; margin-left:.5%; }
+    .controls:not([hidden]) { width:100%; margin-top:0; }
+    .directory { width:100%; }
+  }
+  @media (width < 43rem) {
+    .proof-slip { display:block; width:var(--page-width); padding:2.3rem 1.5rem; }
+    .proof-slip blockquote { font-size:clamp(1.73rem, 7vw, 2.45rem); }
+    .postmark { position:absolute; bottom:1.55rem; right:.85rem; width:clamp(4rem, 18vw, 6.5rem); }
+    figcaption { min-height:clamp(4.25rem, 18vw, 6.5rem); padding-right:clamp(4rem, 18vw, 7rem); }
+  }
+  @media (width < 31rem) {
+    .controls:not([hidden]) { gap:.6rem; }
+    .destinations { min-width:0; width:11rem; }
+    .destinations a { font-size:.81rem; }
+    .destinations > div:not([hidden]) { gap:.55rem; }
+    button { width:2.75rem; height:2.75rem; }
+    .author { font-size:clamp(1.26rem,6.4vw,1.6rem); }
+    .count { font-size:.69rem; }
+  }
+</style>
