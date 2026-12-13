@@ -4,7 +4,7 @@ import { site } from "../site";
 /** Yazı dışındaki sayfalar için tek bir paylaşım görseli. */
 export async function GET() {
   const png = await renderOg({
-    title: "Gündüz ve gece eşit uzunlukta.",
+    title: "Atölye Defteri",
     eyebrow: "SAMET BAŞBUĞ · EQUINOX",
     meta: site.url.replace(/^https?:\/\//, ""),
     seed: site.title,

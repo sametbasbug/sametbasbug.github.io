@@ -6,19 +6,15 @@ import { Resvg } from "@resvg/resvg-js";
 import { decompress } from "wawoff2";
 import { sigil } from "./sigil";
 
-/* ------------------------------------------------------------------
-   Renkler — gece temasının OG karşılığı. Sitede OKLCH token olarak
-   duruyorlar; burada sabit sRGB'ye çevrilmiş halleri.
-   ------------------------------------------------------------------ */
-
-export const OG = {
-  surface: "#191921",
-  surfaceDeep: "#101018",
-  ink: "#f4f1ea",
-  inkSoft: "#b3b1c0",
-  inkFaint: "#7d7b8c",
-  ember: "#ffb069",
-  veil: "#a68cf5",
+/** Atölye Defteri paylaşım kartları, kâğıda iki renk baskı gibi. */
+const OG = {
+  surface: "#f6efdf",
+  surfaceDeep: "#e5d9c4",
+  ink: "#211f1c",
+  inkSoft: "#4d473e",
+  inkFaint: "#6f6759",
+  ember: "#ac2b23",
+  veil: "#326961",
   width: 1200,
   height: 630,
 } as const;
@@ -87,7 +83,7 @@ export interface OgCard {
   seed?: string;
   /**
    * Yazının kapak görseli (public/ altına göre mutlak yol). Verilirse sigil
-   * yerine zemine serilir. Okunabilirlik için üstüne koyu bir perde çekiyoruz.
+   * yerine sağdaki baskı penceresine serilir.
    */
   cover?: string;
 }
@@ -95,7 +91,7 @@ export interface OgCard {
 /**
  * resvg yalnızca PNG ve JPEG gömebiliyor — WebP/AVIF verildiğinde hata bile
  * atmıyor, görseli sessizce boş bırakıyor. Bu yüzden desteklemediği biçimleri
- * sharp ile PNG'ye çeviriyoruz (sharp zaten Astro ile birlikte geliyor).
+ * sharp ile PNG'ye çeviriyoruz (yerel sharp dönüştürücüsü).
  */
 const NATIVE: Record<string, string> = {
   ".png": "image/png",
@@ -149,7 +145,7 @@ export async function renderOg({ title, eyebrow, meta, seed, cover }: OgCard): P
         flexDirection: "column",
         justifyContent: "space-between",
         padding: "72px 80px",
-        // Zemini biz çiziyoruz; satori katmanı saydam kalıyor.
+        // Satori yalnızca metin katmanını dizer.
         backgroundColor: "transparent",
       },
       children,
@@ -175,7 +171,7 @@ export async function renderOg({ title, eyebrow, meta, seed, cover }: OgCard): P
       {
         type: "div",
         props: {
-          style: { display: "flex", flexDirection: "column", maxWidth: "760px" },
+          style: { display: "flex", flexDirection: "column", maxWidth: "720px" },
           children: [
             text(title, {
               fontFamily: "Fraunces, FrauncesExt",
@@ -220,48 +216,35 @@ export async function renderOg({ title, eyebrow, meta, seed, cover }: OgCard): P
     inner: true,
   });
 
-  // Kapak varsa zemin o; metin okunsun diye üstüne iki kademeli perde.
-  // Kapak yoksa eski düzen: gradyan zemin + sağda sigil.
-  const backdrop = coverUri
-    ? `<image href="${coverUri}" x="0" y="0" width="${OG.width}" height="${OG.height}"
-        preserveAspectRatio="xMidYMid slice"/>
-  <rect width="${OG.width}" height="${OG.height}" fill="url(#scrim-x)"/>
-  <rect width="${OG.width}" height="${OG.height}" fill="url(#scrim-y)"/>`
-    : `<rect width="${OG.width}" height="${OG.height}" fill="url(#bg)"/>
-  <ellipse cx="120" cy="60" rx="520" ry="380" fill="url(#glow-a)"/>
-  <ellipse cx="1020" cy="300" rx="480" ry="420" fill="url(#glow-b)"/>
-  <g transform="translate(760 -40) scale(3.6)" opacity="0.95">${art}</g>`;
-
+  // Sabit baskı levhası: sol metin alanı, sağda kırmızı güneş ve katlı yaprak.
+  const engraving = Array.from({ length: 24 }, (_, i) => {
+    const k = i * 5.1;
+    return `<path d="M768 ${360 + k}q82 ${-84 + i * 1.3} 170 ${27 + i * .55} 81 ${-114 + i * 1.7} 171 ${-48 + i * .25}" opacity="${.45 - i * .011}"/>`;
+  }).join("");
+  const plate = coverUri
+    ? `<image href="${coverUri}" x="755" y="131" width="369" height="371" preserveAspectRatio="xMidYMid slice" clip-path="url(#plate)"/>`
+    : `<g clip-path="url(#plate)">
+          <rect x="755" y="131" width="369" height="371" fill="${OG.surfaceDeep}"/>
+          <circle cx="939" cy="286" r="96" fill="${OG.ember}"/>
+          <path d="M755 420q84-80 184 3 82-102 185-72v151H755Z" fill="${OG.surface}"/>
+          <g fill="none" stroke="${OG.ink}">${engraving}</g>
+          <g transform="translate(1021 431) scale(.39)" opacity=".82">${art}</g>
+        </g>`;
   const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="${OG.width}" height="${OG.height}" viewBox="0 0 ${OG.width} ${OG.height}">
   <defs>
-    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
-      <stop offset="0%" stop-color="${OG.surface}"/>
-      <stop offset="55%" stop-color="${OG.surfaceDeep}"/>
-      <stop offset="100%" stop-color="#1d1526"/>
-    </linearGradient>
-    <radialGradient id="glow-a" cx="50%" cy="50%">
-      <stop offset="0%" stop-color="${OG.ember}" stop-opacity="0.3"/>
-      <stop offset="100%" stop-color="${OG.ember}" stop-opacity="0"/>
-    </radialGradient>
-    <radialGradient id="glow-b" cx="50%" cy="50%">
-      <stop offset="0%" stop-color="${OG.veil}" stop-opacity="0.34"/>
-      <stop offset="100%" stop-color="${OG.veil}" stop-opacity="0"/>
-    </radialGradient>
-    <linearGradient id="scrim-x" x1="0" y1="0" x2="1" y2="0">
-      <stop offset="0%" stop-color="${OG.surfaceDeep}" stop-opacity="0.94"/>
-      <stop offset="62%" stop-color="${OG.surfaceDeep}" stop-opacity="0.66"/>
-      <stop offset="100%" stop-color="${OG.surfaceDeep}" stop-opacity="0.38"/>
-    </linearGradient>
-    <linearGradient id="scrim-y" x1="0" y1="0" x2="0" y2="1">
-      <stop offset="0%" stop-color="${OG.surfaceDeep}" stop-opacity="0.5"/>
-      <stop offset="45%" stop-color="${OG.surfaceDeep}" stop-opacity="0.18"/>
-      <stop offset="100%" stop-color="${OG.surfaceDeep}" stop-opacity="0.72"/>
-    </linearGradient>
+    <clipPath id="plate"><rect x="755" y="131" width="369" height="371"/></clipPath>
+    <pattern id="fibres" width="19" height="23" patternUnits="userSpaceOnUse">
+      <path d="M3 4h.7m10 7h1.3M8 20h.9m-3-4h.5" stroke="#886d49" stroke-width=".65" opacity=".21"/>
+    </pattern>
   </defs>
-
-  ${backdrop}
-
-  <rect y="${OG.height - 6}" width="${OG.width}" height="6" fill="${OG.ember}"/>
+  <rect width="1200" height="630" fill="${OG.surface}"/>
+  <rect width="1200" height="630" fill="url(#fibres)"/>
+  <path d="M80 107h1040M80 528h1040" stroke="${OG.ink}" opacity=".4"/>
+  <path d="M44 74v-20h20m1072 0h20v20M44 556v20h20m1072 0h20v-20" stroke="${OG.ember}" fill="none" stroke-width="2"/>
+  ${plate}
+  <rect x="755" y="131" width="369" height="371" stroke="${OG.ink}" fill="none" opacity=".4"/>
+  <path d="M1075 572h48m-24-11v22" stroke="${OG.ember}" stroke-width="1" opacity=".9"/>
+  <circle cx="1099" cy="572" r="5" fill="none" stroke="${OG.ember}"/>
   ${innerText}
 </svg>`;
 
