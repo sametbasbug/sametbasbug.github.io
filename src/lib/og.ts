@@ -135,77 +135,39 @@ export async function renderOg({ title, eyebrow, meta, seed, cover }: OgCard): P
   const fonts = await loadFonts();
   const coverUri = cover ? await coverDataUri(cover) : null;
 
-  const layer = (children: unknown[]): Record<string, unknown> => ({
-    type: "div",
-    props: {
-      style: {
-        width: `${OG.width}px`,
-        height: `${OG.height}px`,
-        display: "flex",
-        flexDirection: "column",
-        justifyContent: "space-between",
-        padding: "72px 80px",
-        // Satori yalnızca metin katmanını dizer.
-        backgroundColor: "transparent",
-      },
-      children,
-    },
-  });
-
-  const text = (
-    content: string,
-    style: Record<string, string | number>,
-  ): Record<string, unknown> => ({
+  const text = (content: string, style: Record<string, string | number>) => ({
     type: "div",
     props: { style: { display: "flex", ...style }, children: content },
   });
-
-  const svgText = await satori(
-    layer([
-      text(eyebrow ?? "SAMET BAŞBUĞ · EQUINOX", {
-        fontFamily: "Inter, InterExt",
-        fontSize: 21,
-        letterSpacing: 4,
-        color: OG.inkFaint,
-      }),
-      {
-        type: "div",
-        props: {
-          style: { display: "flex", flexDirection: "column", maxWidth: "720px" },
-          children: [
-            text(title, {
-              fontFamily: "Fraunces, FrauncesExt",
-              fontWeight: 600,
-              fontSize: titleSize(title),
-              lineHeight: 1.04,
-              letterSpacing: -1.5,
-              color: OG.ink,
-            }),
-          ],
-        },
-      },
-      {
-        type: "div",
-        props: {
-          style: { display: "flex", alignItems: "center", gap: "18px" },
-          children: [
-            {
-              type: "div",
-              props: {
-                style: { display: "flex", width: "56px", height: "3px", backgroundColor: OG.ember },
-              },
+  const svgText = await satori({
+    type: "div",
+    props: {
+      style: { width: OG.width, height: OG.height, position: "relative", display: "flex" },
+      children: [
+        text(eyebrow ?? "SAMET BAŞBUĞ · EQUINOX", {
+          position: "absolute", left: 80, top: 66, fontFamily: "Inter, InterExt",
+          fontSize: 21, letterSpacing: 4, color: OG.inkFaint,
+        }),
+        {
+          type: "div",
+          props: {
+            style: {
+              position: "absolute", top: 131, left: 80, width: 635, height: 371,
+              display: "flex", flexDirection: "column", justifyContent: "center",
             },
-            text(meta ?? "sametbasbug.dev", {
-              fontFamily: "Inter, InterExt",
-              fontSize: 25,
-              color: OG.inkSoft,
+            children: text(title, {
+              fontFamily: "Fraunces, FrauncesExt", fontWeight: 600, fontSize: titleSize(title),
+              lineHeight: 1.04, letterSpacing: -1.5, color: OG.ink,
             }),
-          ],
+          },
         },
-      },
-    ]) as Parameters<typeof satori>[0],
-    { width: OG.width, height: OG.height, fonts },
-  );
+        text(meta ?? "sametbasbug.dev", {
+          position: "absolute", left: 153, top: 551, fontFamily: "Inter, InterExt",
+          fontSize: 25, color: OG.inkSoft,
+        }),
+      ],
+    },
+  } as Parameters<typeof satori>[0], { width: OG.width, height: OG.height, fonts });
 
   // Satori'nin ürettiği katmanı kendi zeminimizin üstüne alıyoruz.
   const innerText = svgText.replace(/^<svg[^>]*>/, "").replace(/<\/svg>\s*$/, "");
@@ -243,6 +205,7 @@ export async function renderOg({ title, eyebrow, meta, seed, cover }: OgCard): P
   <path d="M44 74v-20h20m1072 0h20v20M44 556v20h20m1072 0h20v-20" stroke="${OG.ember}" fill="none" stroke-width="2"/>
   ${plate}
   <rect x="755" y="131" width="369" height="371" stroke="${OG.ink}" fill="none" opacity=".4"/>
+  <path d="M80 568h56" stroke="${OG.ember}" stroke-width="3"/>
   <path d="M1075 572h48m-24-11v22" stroke="${OG.ember}" stroke-width="1" opacity=".9"/>
   <circle cx="1099" cy="572" r="5" fill="none" stroke="${OG.ember}"/>
   ${innerText}
