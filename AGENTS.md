@@ -1,7 +1,6 @@
 # sametbasbug.dev
 
-Astro 7 + Tailwind 4 ile kurulmuş statik blog. Türkçe içerik, iki eşdeğer
-tema, sayfa başına ~16 KB JavaScript. Kullanıcıya dönük her metin Türkçedir.
+Astro 7 + Tailwind 4 ile kurulmuş Atölye Defteri. Statik Türkçe içerik ve iki tema. Açılışın hareketi okumayı, klavye kullanımını veya düşük hareket tercihini engellemez.
 
 ```bash
 npm run dev                   # http://localhost:4321

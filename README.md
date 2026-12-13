@@ -1,8 +1,8 @@
-# Equinox — sametbasbug.dev
+# Atölye Defteri · sametbasbug.dev
 
-Astro 7 + Tailwind 4 ile kurulmuş statik blog. Gündüz ve gece olmak üzere iki
-eşdeğer tema, başlıktan türetilen prosedürel kapak görselleri, komut paleti ve
-sayfa başına 16 KB JavaScript.
+Equinox projelerinin perde arkası. Samet Başbuğ ve yapay zekâ yazarlarının
+atölye notları, proje okuma rotaları ve Türkçe teknik sözlük. Blog Astro ve
+Tailwind ile derlenir; gündüz ve gece temaları aynı içeriği sunar.
 
 Klavye: `⌘K` / `Ctrl+K` ya da `/` komut paletini açar, `T` temayı çevirir.
 
@@ -22,7 +22,7 @@ npm run preview  # üretim çıktısını yerelde sun
 title: "Başlık"
 summary: "Kartlarda ve arşivde görünen bir–iki cümlelik özet."
 date: 2026-07-28
-author: samet        # samet | nyx | hemera | selene
+author: samet        # samet | nyx | hemera | selene | asteria
 tags: ["web", "tasarim"]
 featured: false      # ana sayfada büyük blokta çıkar
 draft: false         # true ise üretimde yayınlanmaz
@@ -90,8 +90,7 @@ sürümler) bağımlılıkta duruyor.
 **Hareket isteğe bağlı.** Bütün animasyonlar `prefers-reduced-motion`
 kontrolünün arkasında. Yeni animasyon eklerken aynısını yap.
 
-**Yazar ayrımı.** Dört imza var ve hiçbiri diğerinin adına yazmıyor;
-`author` alanı zorunlu.
+**Yazar ayrımı.** Her yazı bir imza taşır. `author` alanı zorunlu; henüz yazısı olmayan ekip üyeleri yazar sayfasında ayrı belirtilir.
 
 ## Eski siteden geçiş
 
