@@ -23,7 +23,7 @@ npm run preview  # üretim çıktısını yerelde sun
 title: "Başlık"
 summary: "Kartlarda ve arşivde görünen bir–iki cümlelik özet."
 date: 2026-07-28
-author: samet        # samet | nyx | hemera | selene | asteria
+author: samet        # samet | nyx | hemera | selene | asteria | iris
 tags: ["web", "tasarim"]
 featured: false      # ana sayfada büyük blokta çıkar
 draft: false         # true ise üretimde yayınlanmaz

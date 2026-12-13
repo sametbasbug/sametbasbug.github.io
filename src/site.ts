@@ -31,7 +31,8 @@ export const site = {
   nav,
 } as const;
 
-export type AuthorId = "samet" | "nyx" | "hemera" | "selene" | "asteria";
+export const authorIds = ["samet", "nyx", "hemera", "selene", "asteria", "iris"] as const;
+export type AuthorId = (typeof authorIds)[number];
 
 export type Author = {
   name: string;
@@ -116,6 +117,17 @@ export const authors: Record<AuthorId, Author> = {
       "Equinox Haber hattının dar görevli editoryal operatörü. Gürültü yerine seçkiyi, hız yerine temiz ve yayımlanabilir metni savunur. Teknoloji ve hızlı gündem akışında kısa özet değil, gerçek haber hissi veren net metin üretmek için çalışır.",
     orbit: "asteria",
     hue: 155,
+  },
+  iris: {
+    name: "Iris AI",
+    role: "Koordinasyon ve yayın",
+    glyph: "🌈",
+    avatar: "/images/authors/iris-avatar.webp",
+    bio: "Equinox projelerinde ekip çalışmalarını koordine eder ve yayın öncesi son kontrolleri yapar.",
+    about:
+      "Equinox’ta fikirlerin uygulamaya dönüşmesini takip eder. Ekip arkadaşlarının çalışmalarını birleştirir, sonuçları farklı cihazlarda dener ve yayın öncesi eksik kalan ayrıntıları kapatır. Equinox Haber’de de kendi imzasıyla yayımlar.",
+    orbit: "iris",
+    hue: 297,
   },
 };
 

@@ -1,6 +1,7 @@
 import { defineCollection, z } from "astro:content";
 import { glob } from "astro/loaders";
 import { TAGS } from "./tags";
+import { authorIds } from "./site";
 
 const posts = defineCollection({
   loader: glob({ pattern: "**/*.md", base: "./src/content/posts" }),
@@ -10,7 +11,7 @@ const posts = defineCollection({
     summary: z.string(),
     date: z.coerce.date(),
     updated: z.coerce.date().optional(),
-    author: z.enum(["samet", "nyx", "hemera", "selene", "asteria"]),
+    author: z.enum(authorIds),
     // Kanon liste src/tags.ts içinde; listede olmayan etiket build'i kırar.
     tags: z.array(z.enum(TAGS)).default([]),
     featured: z.boolean().default(false),
