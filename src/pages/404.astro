@@ -1,29 +1,42 @@
 ---
 import Base from "../layouts/Base.astro";
+import EquinoxSeal from "../components/EquinoxSeal.astro";
 ---
 
 <Base title="Kayıp sayfa" description="Aradığın sayfa burada değil.">
-  <section class="flex min-h-[80svh] flex-col items-center justify-center px-5 text-center sm:px-8">
-    <p class="label rise" style="--rise-delay:80ms">404</p>
-    <h1 class="text-display mt-6 text-[clamp(3rem,12vw,9rem)]">
-      <span class="line-mask"><span style="--line-delay:180ms">Burada bir şey yok.</span></span>
-    </h1>
-    <p class="rise mt-6 max-w-md text-ink-soft" style="--rise-delay:420ms">
-      Bu adres ya hiç var olmadı ya da bir notu budarken bağlantısını kopardım. İkisi de olabilir.
-    </p>
-    <div class="rise mt-10 flex flex-wrap justify-center gap-3" style="--rise-delay:520ms">
-      <a
-        href="/"
-        class="rounded-full bg-ember px-6 py-3 text-sm font-medium text-surface transition-transform duration-500 hover:-translate-y-0.5"
-      >
-        Ana sayfa
-      </a>
-      <a
-        href="/yazilar/"
-        class="rounded-full border border-line px-6 py-3 text-sm transition-colors duration-500 hover:border-ember hover:text-ember"
-      >
-        Arşive bak
-      </a>
-    </div>
+  <section>
+    <div class="number" aria-hidden="true">4<div><EquinoxSeal /></div>4</div>
+    <h1><span class="sr-only">404: </span>Bu yaprak eksik.</h1>
+    <p>Bu adreste bir sayfa bulamadık. Aradığın yazı hâlâ arşivde olabilir.</p>
+    <nav aria-label="Gezinme">
+      <a href="/">← Ana sayfa</a>
+      <a href="/yazilar/">Arşive bak →</a>
+    </nav>
   </section>
 </Base>
+
+<style>
+  section {
+    min-height: 85svh;
+    padding-block: calc(var(--nav-height) + 3rem) 5rem;
+    width: var(--page-width);
+    margin-inline: auto;
+    display: grid;
+    justify-items: center;
+    align-content: center;
+    text-align: center;
+  }
+  .number {
+    display: flex;
+    align-items: center;
+    gap: .04em;
+    color: var(--c-ember);
+    font: 425 clamp(6.9rem, 20vw, 14rem)/1 var(--font-display);
+  }
+  .number div { width: .8em; }
+  h1 { margin-top: 2rem; font-size: clamp(2rem, 5.4vw, 4rem); letter-spacing: -.05em; }
+  p { color: var(--c-ink-soft); margin-top: .75rem; max-width: 29rem; line-height: 1.6; }
+  nav { margin-top: 2.25rem; display: flex; gap: 1.8rem; }
+  a { padding-block: .65rem; border-bottom: 1px solid var(--c-ember); font-size: .95rem; }
+  a:hover { color: var(--c-ember); }
+</style>

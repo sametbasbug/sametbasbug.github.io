@@ -1,0 +1,43 @@
+---
+/** İki yarısı aynı çapta, ekinoks için bir matbaa damgası. */
+const lines = Array.from({ length: 11 }, (_, i) => {
+  const y = 3 + 4.25 * i;
+  return { y, x: Math.sqrt(48 ** 2 - y ** 2) };
+});
+---
+
+<svg class="seal" viewBox="-80 -80 160 160" fill="none" stroke="currentColor" aria-hidden="true">
+  <circle r="69" stroke-width=".9" />
+  <circle r="62" stroke-width="1.3" />
+  <g class="marks">
+    {Array.from({ length: 72 }, (_, i) => (
+      <path transform={`rotate(${i * 5})`} d={i % 6 ? "M0 -69v3" : "M0 -72v10"} />
+    ))}
+    <circle cy="-69" r="4.75" fill="var(--c-ember)" stroke="none" />
+  </g>
+  <path d="M-48 0a48 48 0 0 1 96 0Z" fill="var(--c-ember)" stroke="none" />
+  <path d="M-77 0H77" stroke-width="1.6" />
+  {lines.map(({ x, y }) => <path d={`M${-x} ${y}H${x}`} stroke-width="1.8" />)}
+  <path d="M0 -59V59" stroke-width="1" stroke-dasharray="2 3" />
+  <ellipse rx="28" ry="56" transform="rotate(39)" stroke-width="1.3" />
+  <circle cx="35" cy="-43" r="5" fill="currentColor" stroke="var(--c-surface-raised)" stroke-width="2" />
+</svg>
+
+<style>
+  .seal { display: block; width: 100%; color: var(--c-ink); }
+  @media (prefers-reduced-motion: no-preference) {
+    @supports (animation-timeline: view()) {
+      .marks {
+        animation: register linear both;
+        animation-timeline: view();
+        animation-range: entry 0% cover 75%;
+      }
+    }
+    .seal ellipse { transition: transform 1s var(--ease-out-expo); }
+    .seal:hover ellipse { transform: rotate(-39deg); }
+  }
+  @keyframes register {
+    from { transform: rotate(-128deg); }
+    to { transform: rotate(40deg); }
+  }
+</style>

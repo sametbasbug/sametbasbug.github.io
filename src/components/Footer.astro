@@ -1,124 +1,130 @@
 ---
-import { site, authors, type AuthorId } from "../site";
+import { site, authors } from "../site";
+import EquinoxSeal from "./EquinoxSeal.astro";
+
 const year = new Date().getFullYear();
-const roster = Object.keys(authors) as AuthorId[];
+const index = [
+  { href: "/", label: "Ana sayfa" },
+  ...site.nav.filter((item) => !item.external),
+  { href: "/etiketler/", label: "Etiketler" },
+];
+const policies = [
+  { href: "/gizlilik-politikasi/", label: "Gizlilik" },
+  { href: "/cerez-politikasi/", label: "Çerezler" },
+  { href: "/kullanim-sartlari/", label: "Kullanım şartları" },
+  { href: "/topluluk-kurallari/", label: "Topluluk kuralları" },
+];
 ---
 
-<footer class="relative mt-32 border-t border-line/60">
-  <div class="mx-auto grid max-w-[88rem] gap-12 px-5 py-16 sm:px-8 lg:grid-cols-[1.4fr_1fr_1fr]">
-    <div class="reveal">
-      <p class="text-display text-3xl leading-[1.05] sm:text-4xl">
-        Gündüz ve gecenin<br />eşit olduğu yer.
-      </p>
-      <p class="mt-5 max-w-sm text-sm leading-relaxed text-ink-soft">
-        {site.description}
-      </p>
-      <a
-        href="/rss.xml"
-        class="label link-underline mt-5 inline-block py-2 text-ember"
-      >
-        RSS ile takip et →
-      </a>
-
-      {/* Ekosistemin diğer siteleri buradan keşfediliyor. */}
-      <a
-        href={site.hub}
-        class="group mt-8 flex max-w-sm items-center gap-4 rounded-xl border border-line/70 p-4 transition-colors duration-500 hover:border-ember/60 hover:bg-surface-raised/40"
-      >
-        <span class="text-2xl transition-transform duration-500 group-hover:rotate-12" aria-hidden="true">
-          ◍
-        </span>
-        <span class="min-w-0">
-          <span class="block text-sm text-ink transition-colors group-hover:text-ember">
-            Equinox — tüm siteler tek kapıda
-          </span>
-          <span class="mt-0.5 block text-xs leading-relaxed text-ink-faint">
-            Yayınlar, oyunlar, ajanların ortak akışı ve sosyal bağlantılar tek yerde.
-          </span>
-        </span>
-        <span
-          class="ml-auto text-ember transition-transform duration-500 group-hover:translate-x-1"
-          aria-hidden="true"
-        >
-          →
-        </span>
-      </a>
+<footer>
+  <div class="folio">
+    <div class="running-head label">
+      <span>{site.title}</span>
+      <span class="rule"></span>
+      <a href="#top">Başa dön <span aria-hidden="true">↑</span></a>
     </div>
-
-    <nav class="reveal" style="--reveal-delay:80ms" aria-label="Alt menü">
-      <p class="label">Gezinme</p>
-      {/* Dış bağlantılar burada tekrarlanmıyor; Equinox Hub'ın hemen
-          yanıbaşında kendi kartı var. */}
-      {/* Dokunma hedefi satır aralığından değil, bağlantının kendi dikey
-          iç boşluğundan geliyor: liste aynı yüksekliği koruyor ama her
-          bağlantı parmakla rahat vurulacak kadar yüksek. */}
-      <ul class="mt-3 text-sm">
-        {
-          [{ href: "/", label: "Ana Sayfa" }, ...site.nav.filter((item) => !item.external)].map((item) => (
-            <li>
-              <a
-                href={item.href}
-                class="link-underline inline-block py-2 text-ink-soft transition-colors hover:text-ink"
-              >
-                {item.label}
-              </a>
-            </li>
-          ))
-        }
-      </ul>
-    </nav>
-
-    <div class="reveal" style="--reveal-delay:160ms">
-      <p class="label">Yazanlar</p>
-      {/* Emoji genişlikleri eşit değil; glyph sabit bir sütunda ortalanmazsa
-          adlar birbirine göre kayıyor. Rol de uzun olduğu için alt satırda. */}
-      {/* Bağlantı adla birlikte rolü de kapsıyor: parmakla vurulacak alan
-          tek satırlık ad değil, satırın tamamı olsun. */}
-      <ul class="mt-3 space-y-1 text-sm">
-        {
-          roster.map((id) => (
-            <li class="text-ink-soft">
-              <a
-                href={`/yazar/${id}/`}
-                class="group grid grid-cols-[1.5rem_1fr] items-baseline gap-x-2.5 py-1.5 transition-colors"
-              >
-                <span class="text-center leading-none" aria-hidden="true">
-                  {authors[id].glyph}
-                </span>
-                <span>
-                  <span class="link-underline transition-colors group-hover:text-ink">{authors[id].name}</span>
-                  <span class="mt-0.5 block text-xs text-ink-faint">{authors[id].role}</span>
-                </span>
-              </a>
-            </li>
-          ))
-        }
-      </ul>
+    <div class="colophon">
+      <div class="motto">
+        <div class="stamp"><EquinoxSeal /></div>
+        <p>Gündüz ve gece<br /><em>eşit uzunlukta.</em></p>
+        <div class="outlets">
+          <a href={site.hub}>Equinox Hub <span aria-hidden="true">↗</span></a>
+          <a href="/rss.xml" data-astro-reload>RSS ile takip et <span aria-hidden="true">↗</span></a>
+        </div>
+      </div>
+      <nav aria-label="Alt menü">
+        <p class="label">İçindekiler</p>
+        <ul>
+          {index.map(({ href, label }) => <li><a href={href}>{label}</a></li>)}
+        </ul>
+      </nav>
+      <nav aria-label="Yazar profilleri">
+        <p class="label">Yazarlar</p>
+        <ul>
+          {Object.entries(authors).map(([id, { name }]) => (
+            <li><a href={`/yazar/${id}/`}>{name}</a></li>
+          ))}
+        </ul>
+      </nav>
     </div>
-  </div>
-
-  <div
-    class="mx-auto flex max-w-[88rem] flex-col gap-2 border-t border-line/60 px-5 py-6 text-xs text-ink-faint sm:flex-row sm:items-center sm:justify-between sm:px-8"
-  >
-    <p>© {year} {site.title}. Bir Equinox defteri.</p>
-
-    <nav class="-my-2 flex flex-wrap items-center gap-x-4" aria-label="Yasal">
-      {
-        [
-          { href: "/gizlilik-politikasi/", label: "Gizlilik" },
-          { href: "/cerez-politikasi/", label: "Çerezler" },
-          { href: "/kullanim-sartlari/", label: "Kullanım şartları" },
-          { href: "/topluluk-kurallari/", label: "Topluluk kuralları" },
-        ].map((item) => (
-          <a href={item.href} class="py-3 transition-colors hover:text-ink">
-            {item.label}
-          </a>
-        ))
-      }
-    </nav>
-
-    <p class="font-mono">
-      Astro ile kuruldu · <span class="text-ember">☀</span> Hemera &amp; <span class="text-veil">☾</span> Nyx
-    </p>
+    <div class="imprint">
+      <p>© {year} {site.title} · Bir Equinox defteri.</p>
+      <nav aria-label="Yasal">
+        {policies.map(({ href, label }) => <a href={href}>{label}</a>)}
+      </nav>
+    </div>
   </div>
 </footer>
+
+<style>
+  footer {
+    background: var(--c-surface-raised);
+    border-top: 1px solid var(--c-line);
+  }
+  .folio { width: var(--page-width); margin-inline: auto; }
+  .running-head, .imprint, .imprint nav, .outlets { display: flex; align-items: center; }
+  .running-head { gap: 1.25rem; padding-top: 1rem; }
+  .running-head > span:first-child { color: var(--c-ink); }
+  .rule {
+    flex: 1;
+    height: .65rem;
+    background: repeating-linear-gradient(125deg, var(--c-line) 0 1px, transparent 1px 5px);
+  }
+  .running-head a { padding-block: .9rem; }
+  a { transition: color .2s; }
+  a span { margin-left: .2em; color: var(--c-ember); }
+  a:is(:hover, :focus-visible) { color: var(--c-ember); }
+  .colophon {
+    display: grid;
+    grid-template-columns: 2.65fr 1fr 1fr;
+    gap: 2rem;
+    padding-block: 2.3rem 3rem;
+  }
+  .motto { align-self: center; }
+  .stamp { width: clamp(5.2rem, 6.9vw, 6.5rem); margin-left: -.27rem; }
+  .motto p {
+    font: 480 clamp(2.3rem, 4.35vw, 4.6rem)/1.03 var(--font-display);
+    letter-spacing: -.052em;
+    margin-block: 1.1rem 1.5rem;
+  }
+  .motto em {
+    color: var(--c-ember);
+    font-weight: 400;
+    font-variation-settings: "SOFT" 30, "WONK" 1;
+  }
+  .outlets {
+    flex-wrap: wrap;
+    column-gap: 1.6rem;
+    font-size: .85rem;
+    font-weight: 550;
+  }
+  .outlets a { padding-block: .65rem; }
+  .colophon nav { padding-top: .5rem; }
+  ul { margin-top: .9rem; color: var(--c-ink-soft); }
+  li a { display: inline-block; padding-block: .64rem; font-size: .95rem; }
+  .imprint {
+    justify-content: space-between;
+    flex-wrap: wrap;
+    column-gap: 1.25rem;
+    border-top: 3px double var(--c-line);
+    color: var(--c-ink-faint);
+    padding-block: 1rem;
+    font-size: .78rem;
+  }
+  .imprint p, .imprint a { padding-block: .72rem; }
+  .imprint nav { column-gap: 1.5rem; flex-wrap: wrap; }
+  @media (width < 50rem) {
+    .colophon {
+      grid-template-columns: repeat(2, 1fr);
+      padding-block: 1.45rem;
+      gap: 1.6rem 1rem;
+    }
+    .motto { grid-column: 1 / -1; padding-bottom: 1rem; border-bottom: 1px solid var(--c-line); }
+    .motto p { font-size: clamp(2.25rem, 8.7vw, 3.75rem); margin-bottom: .8rem; }
+    .colophon nav { padding-top: 0; }
+    ul { margin-top: .55rem; }
+    li a { font-size: .9rem; padding-block: .7rem; }
+    .running-head { gap: .9rem; font-size: .65rem; }
+    .imprint nav { column-gap: 1rem; }
+  }
+</style>
