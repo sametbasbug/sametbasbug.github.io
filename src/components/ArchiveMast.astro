@@ -1,0 +1,105 @@
+---
+import "../styles/archive.css";
+
+interface Props {
+  style: "posts" | "tags" | "terms";
+  caption: string;
+  back?: { href: string; label: string };
+}
+
+const { style, caption, back } = Astro.props;
+// Cildin sırtından açılan yelpaze. Her bölümün sayfa açısı farklı.
+const fan = {
+  posts: { sheets: 19, spread: 116, tilt: -16 },
+  tags: { sheets: 13, spread: 84, tilt: 7 },
+  terms: { sheets: 25, spread: 152, tilt: 0 },
+}[style];
+---
+<header class="atlas-mast">
+  <div>
+    <div class="atlas-mono atlas-kicker">
+      {back && <><a href={back.href}>← {back.label}</a><span aria-hidden="true">/</span></>}
+      {caption}
+    </div>
+    <h1><slot /></h1>
+    <slot name="lead" />
+  </div>
+  <svg class="atlas-fan" viewBox="0 0 352 183" aria-hidden="true" fill="none">
+    <g stroke="currentColor" stroke-width=".65">
+      <path d="M18 155H334M176 6V177" stroke-dasharray="1 4" />
+      <path d="M29 155a147 147 0 0 1 294 0M14 151v8m-4-4h8m316 0h8m-4-4v8"/>
+      {Array.from({ length: 37 }, (_, i) => (
+        <path d={i % 6 === 0 ? "M176 3v10" : "M176 7v4"} transform={`rotate(${5 * i - 90} 176 155)`} />
+      ))}
+    </g>
+    <circle cx="234" cy="66" r="38" fill="var(--c-ember)" />
+    <g stroke="currentColor" stroke-linejoin="round" fill="var(--c-surface)">
+      {Array.from({ length: fan.sheets }, (_, i) => {
+        const turn = 2 * i / (fan.sheets - 1) - 1;
+        return (
+          <g class="atlas-leaf" style={`--turn:${turn * fan.spread / 2 + fan.tilt}deg;--delay:${i * 18}ms`}>
+            <path d="M176 155 135 47Q161 30 192 34L176 155Z" />
+            {i === fan.sheets - 1 && (
+              <g stroke-width=".85">
+                {Array.from({ length: 16 }, (_, j) => (
+                  <path d={`M${142 + j * 2.94} ${53 - j * 0.6} 175 149`} />
+                ))}
+              </g>
+            )}
+          </g>
+        );
+      })}
+    </g>
+    <circle cx="176" cy="155" r="7" fill="var(--c-ember)" stroke="var(--c-surface)" stroke-width="2" />
+  </svg>
+</header>
+
+<style>
+  .atlas-mast {
+    display: grid;
+    grid-template-columns: 1fr 30%;
+    gap: 1rem;
+    align-items: center;
+    padding-block: clamp(1.5rem, 3.6vw, 3.8rem);
+    border-bottom: 3px double var(--c-ink);
+  }
+  .atlas-kicker { display: flex; flex-wrap: wrap; gap: .5rem 1rem; color: var(--c-ember); }
+  .atlas-kicker a { color: var(--c-ink-soft); }
+  .atlas-kicker a:hover { color: var(--c-ember); }
+  h1 {
+    margin-top: .95rem;
+    word-spacing: .07em;
+    font-size: clamp(3.3rem, 7.8vw, 7.75rem);
+    font-weight: 460;
+    line-height: 1.04;
+    letter-spacing: -.054em;
+    overflow-wrap: anywhere;
+  }
+  h1 :global(em) {
+    font-variation-settings: "SOFT" 30, "WONK" 1;
+    font-weight: 390;
+    color: var(--c-ember);
+  }
+  .atlas-fan {
+    width: 100%;
+    max-width: 22rem;
+    justify-self: end;
+    color: var(--c-ink);
+    overflow: visible;
+  }
+  .atlas-leaf { transform-origin: 176px 155px; transform: rotate(var(--turn)); }
+  @media (prefers-reduced-motion: no-preference) {
+    .atlas-leaf {
+      animation: fan-out 1.15s var(--delay) cubic-bezier(.16, 1, .3, 1) backwards;
+    }
+    @keyframes fan-out {
+      from { transform: rotate(-78deg); }
+    }
+  }
+  @media (max-width: 42rem) {
+    .atlas-mast { position: relative; display: block; padding-block: 1.75rem; }
+    .atlas-fan { position: absolute; width: 6.5rem; right: 0; top: 1.25rem; }
+    h1 { font-size: clamp(2.5rem, 10.4vw, 4rem); margin-top: 2rem; }
+    .atlas-kicker { min-height: 1.6rem; padding-right: 6.5rem; }
+  }
+</style>

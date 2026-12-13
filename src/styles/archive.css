@@ -1,0 +1,91 @@
+.atlas {
+  --atlas-rule: color-mix(in srgb, var(--c-ink) 22%, transparent);
+  --atlas-gap: clamp(2rem, 6vw, 6rem);
+  width: var(--page-width, min(88rem, 100% - 2.5rem));
+  margin-inline: auto;
+  padding-block: calc(var(--nav-height, 4.75rem) + 1.6rem) clamp(4rem, 10vw, 10rem);
+  overflow-wrap: anywhere;
+}
+
+.atlas [hidden] { display: none; }
+
+.atlas-mono {
+  font: 500 .71rem/1.6 var(--font-mono);
+  letter-spacing: .07em;
+  text-transform: uppercase;
+}
+
+.atlas-i {
+  font-family: var(--font-display);
+  font-style: italic;
+  font-variation-settings: "SOFT" 30, "WONK" 1;
+}
+
+.atlas-split {
+  display: grid;
+  grid-template-columns: minmax(14rem, 23%) minmax(0, 1fr);
+  gap: var(--atlas-gap);
+  margin-top: 2.25rem;
+}
+
+.atlas-lead {
+  max-width: 47ch;
+  color: var(--c-ink-soft);
+  margin-top: 1.35rem;
+  line-height: 1.65;
+  font-size: clamp(1rem, 1.3vw, 1.2rem);
+}
+
+.atlas-nav h2 {
+  color: var(--c-ember);
+  padding-block: .5rem 1rem;
+  border-bottom: 1px solid var(--c-ink);
+}
+
+.atlas-nav a,
+.atlas-nav summary {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: .5rem;
+  padding-block: .95rem;
+  border-bottom: 1px solid var(--atlas-rule);
+  font: 470 1.18rem/1.24 var(--font-display);
+  transition: color .2s;
+  cursor: pointer;
+}
+
+.atlas-nav a:is(:hover, :focus-visible),
+.atlas-nav summary:is(:hover, :focus-visible) { color: var(--c-ember); }
+
+.atlas-nav .atlas-mono:not(h2) { color: var(--c-ink-soft); }
+
+.atlas-nav .atlas-back { margin-top: 1rem; color: var(--c-ember); border: 0; }
+
+.atlas-list {
+  scroll-margin-top: .5rem;
+}
+
+.atlas-group {
+  padding-block: .5rem 1rem;
+  border-bottom: 1px solid var(--c-ink);
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 1rem;
+}
+
+.atlas-group span { color: var(--c-ink-soft); }
+
+@media (min-width: 60rem) and (min-height: 43rem) {
+  .atlas-nav {
+    position: sticky;
+    top: calc(var(--nav-height, 4.75rem) + 1.5rem);
+    align-self: start;
+  }
+}
+
+@media (max-width: 59.99rem) {
+  .atlas { padding-top: calc(var(--nav-height, 4.75rem) + .75rem); }
+  .atlas-split { grid-template-columns: 100%; gap: 2rem; margin-top: 1.25rem; }
+}

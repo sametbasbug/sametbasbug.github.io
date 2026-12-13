@@ -1,0 +1,102 @@
+---
+import type { Post } from "../lib/posts";
+import { tagLabel } from "../tags";
+import { authors, formatDate, readingTime } from "../site";
+
+interface Props { posts: Post[]; }
+const byYear = new Map<number, Post[]>();
+for (const post of Astro.props.posts) {
+  const year = post.data.date.getUTCFullYear();
+  if (!byYear.has(year)) byYear.set(year, []);
+  byYear.get(year)!.push(post);
+}
+---
+<div id="atlas-results">
+  {Array.from(byYear, ([year, entries]) => (
+    <section class="volume atlas-list" id={`yil-${year}`} data-group>
+      <h2 class="atlas-mono atlas-group">{year}<span data-count>{entries.length} yazı</span></h2>
+      <ol>
+        {entries.map(({ data, id, body }) => (
+          <li data-record>
+            <div class="byline">
+              <time class="atlas-mono" datetime={data.date.toISOString()}>{formatDate(data.date)}</time>
+              <a href={`/yazar/${data.author}/`}>{authors[data.author].name}</a>
+              <span>{readingTime(body ?? "")} dk</span>
+            </div>
+            <div>
+              <a class="entry-title" href={`/yazi/${id}/`}>
+                <h3>{data.title}</h3>
+                <p>{data.summary}</p>
+                <span aria-hidden="true">↗</span>
+              </a>
+              <ul class="entry-topics">
+                {data.tags.map((tag) => (
+                  <li><a href={`/etiket/${tag}/`}>{tagLabel(tag)}</a></li>
+                ))}
+              </ul>
+            </div>
+          </li>
+        ))}
+      </ol>
+    </section>
+  ))}
+</div>
+
+<style>
+  .volume + .volume { margin-top: 2rem; }
+  [data-record] {
+    padding-block: clamp(1.45rem, 2.5vw, 2.5rem);
+    border-bottom: 1px solid var(--atlas-rule);
+    display: grid;
+    grid-template-columns: clamp(7rem, 11vw, 10rem) minmax(0, 1fr);
+    gap: .95rem 1rem;
+  }
+  .byline { display: flex; flex-direction: column; align-items: start; gap: .28rem; }
+  .byline time { color: var(--c-ember); margin-block: .25rem .32rem; }
+  .byline a { font: italic 460 1.1rem/1.35 var(--font-display); }
+  .byline span { font: 430 .75rem/1.6 var(--font-mono); color: var(--c-ink-soft); }
+  .entry-title { display: block; position: relative; padding-right: 2.25rem; }
+  .entry-title h3 {
+    font-size: clamp(1.45rem, 2.25vw, 2.15rem);
+    font-weight: 475;
+    line-height: 1.15;
+    transition: color .22s;
+  }
+  .entry-title p {
+    font-size: .9375rem;
+    line-height: 1.7;
+    color: var(--c-ink-soft);
+    margin-top: .9rem;
+    max-width: 70ch;
+  }
+  .entry-title span {
+    position: absolute;
+    right: .1rem;
+    top: 0;
+    font: 400 1.35rem/1.25 var(--font-mono);
+    transition: transform .3s, color .25s;
+  }
+  .entry-title:is(:hover, :focus-visible) :is(h3, span),
+  a:not(.entry-title):hover { color: var(--c-ember); }
+  @media (prefers-reduced-motion: no-preference) {
+    .entry-title:is(:hover, :focus-visible) span { transform: translate(.15rem, -.15rem); }
+  }
+  .entry-topics { display: flex; flex-wrap: wrap; gap: .2rem 1rem; margin-top: .7rem; }
+  .entry-topics a {
+    display: inline-block;
+    font: 460 .74rem/1.5 var(--font-mono);
+    padding-block: .3rem;
+    text-decoration: underline;
+    text-decoration-color: var(--atlas-rule);
+    text-underline-offset: .3em;
+  }
+  @media (max-width: 42rem) {
+    [data-record] { grid-template-columns: 100%; }
+    .byline { flex-direction: row; flex-wrap: wrap; align-items: baseline; gap: .25rem 1rem; }
+    .byline time { margin: 0; }
+    .byline a { font-size: .96rem; }
+    .entry-title { padding: 0; }
+    .entry-title h3 { padding-right: 1.7rem; }
+    .entry-title span { font-size: 1.1rem; }
+  }
+</style>

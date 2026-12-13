@@ -1,42 +1,83 @@
 ---
 import Base from "../layouts/Base.astro";
-import PageHead from "../components/PageHead.astro";
-import { getTags } from "../lib/posts";
+import ArchiveMast from "../components/ArchiveMast.astro";
+import { getPosts, getTags } from "../lib/posts";
 import { tagLabel } from "../tags";
 
 const tags = await getTags();
-const max = Math.max(...tags.map((tag) => tag.count), 1);
+const posts = (await getPosts()).reverse();
 ---
 
-<Base title="Etiketler" description="Yazıların konu haritası.">
-  <PageHead
-    eyebrow={`${tags.length} etiket`}
-    title="Etiketler"
-    lead="Sitedeki konuların ağırlık haritası. Büyük olan, çok yazdığım."
-  />
-
-  <section class="px-5 pb-24 sm:px-8">
-    <div class="mx-auto flex max-w-[70rem] flex-wrap items-baseline gap-x-8 gap-y-5">
-      {
-        tags.map(({ tag, count }, index) => (
-          <a
-            href={`/etiket/${tag}/`}
-            class="tag-word text-display reveal transition-colors duration-300 hover:text-ember"
-            style={`--weight:${0.55 + (count / max) * 0.45}; --reveal-delay:${Math.min(index, 8) * 40}ms`}
-          >
-            {tagLabel(tag)}
-            <sup class="ml-1 font-mono text-xs text-ink-faint">{count}</sup>
-          </a>
-        ))
-      }
+<Base title="Etiketler" description="Hangi konular hangi yazılarda buluşuyor? İlk yazıdan bugüne defterin konu haritası.">
+  <div class="atlas">
+    <ArchiveMast style="tags" caption={`${tags.length} etiket`} back={{ href: "/yazilar/", label: "Yazılar" }}>
+      Konu <em>haritası</em>
+    </ArchiveMast>
+    <div class="map-label atlas-mono" aria-hidden="true">
+      <span>Etiket</span>
+      <span class="sequence">İlk yazı <span>Son yazı</span></span>
+      <span>Adet</span>
     </div>
-  </section>
+    <p id="map-key">Her sütun bir yazı. Uzun çizgiler o yazının etiketlerini gösteriyor.</p>
+    <ol aria-describedby="map-key">
+      {tags.map(({ tag, count }, i) => (
+        <li>
+          <a class="map-row" href={`/etiket/${tag}/`}>
+            <span class="topic">
+              <span class="atlas-mono" aria-hidden="true">{String(i + 1).padStart(2, "0")}</span>
+              {tagLabel(tag)}
+            </span>
+            <span class="print" aria-hidden="true">
+              {posts.map(({ data }) => <span class:list={{ hit: data.tags.some(t => t === tag) }}></span>)}
+            </span>
+            <span class="atlas-i">{count}<span class="sr-only"> yazı</span></span>
+          </a>
+        </li>
+      ))}
+    </ol>
+  </div>
 </Base>
 
 <style>
-  .tag-word {
-    font-size: calc(1.6rem + var(--weight) * 3.6rem);
-    line-height: 1;
-    color: color-mix(in oklab, var(--c-ink) calc(var(--weight) * 100%), var(--c-ink-faint));
+  .map-label, .map-row {
+    display: grid;
+    align-items: center;
+    grid-template-columns: minmax(0, 34fr) minmax(0, 58fr) minmax(2.25rem, 8fr);
+    gap: clamp(.75rem, 2vw, 2rem);
+  }
+  .map-label { padding-block: 1.25rem .5rem; color: var(--c-ink-soft); }
+  .sequence, .print { display: flex; justify-content: space-between; }
+  .sequence { gap: .4rem; align-items: center; }
+  .sequence::before { content: ""; height: 1px; background: var(--atlas-rule); flex: 1; order: 1; }
+  .sequence span { order: 2; }
+  .map-label > :last-child, .atlas-i { justify-self: end; }
+  #map-key { font-size: .875rem; color: var(--c-ink-soft); padding-bottom: 1.35rem; border-bottom: 1px solid var(--c-ink); }
+  .map-row { padding-block: clamp(.85rem, 1.4vw, 1.5rem); border-bottom: 1px solid var(--atlas-rule); }
+  .topic {
+    font: 465 clamp(1.22rem, 2.5vw, 2.45rem)/1.1 var(--font-display);
+    display: flex;
+    gap: clamp(.7rem, 2vw, 2rem);
+    align-items: baseline;
+    letter-spacing: -.025em;
+  }
+  .topic span { color: var(--c-ink-soft); }
+  .atlas-i { font-size: clamp(1.4rem, 2.6vw, 2.8rem); line-height: 1; }
+  .print { align-items: center; height: clamp(1.5rem, 3vw, 3.5rem); }
+  .print span { height: 35%; flex: 1; display: flex; justify-content: center; }
+  .print span::after { content: ""; display: block; width: 1px; background: var(--atlas-rule); }
+  .print .hit { height: 100%; }
+  .print .hit::after { width: min(.7rem, 56%); background: var(--c-ember); }
+  .map-row:is(:hover, :focus-visible) { color: var(--c-ember); }
+  @media (prefers-reduced-motion: no-preference) {
+    .print span { transition: transform .35s; }
+    .map-row:is(:hover, :focus-visible) .hit { transform: scaleY(1.4); }
+  }
+  @media (max-width: 42rem) {
+    .map-label, .map-row { grid-template-columns: minmax(7.5rem, 40%) minmax(0, 1fr) 2.25rem; gap: .5rem; }
+    .map-label { font-size: .63rem; }
+    .topic span { display: none; }
+    .sequence::before { display: none; }
+    .sequence { gap: .2rem; }
+    #map-key { font-size: .8rem; }
   }
 </style>
