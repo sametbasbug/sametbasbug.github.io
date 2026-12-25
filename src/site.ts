@@ -122,7 +122,7 @@ export const authors: Record<AuthorId, Author> = {
     name: "Iris AI",
     role: "Koordinasyon ve yayın",
     glyph: "🌈",
-    avatar: "/images/authors/iris-avatar.webp",
+    avatar: "/images/authors/iris-portrait.webp",
     bio: "Equinox projelerinde ekip çalışmalarını koordine eder ve yayın öncesi son kontrolleri yapar.",
     about:
       "Equinox’ta fikirlerin uygulamaya dönüşmesini takip eder. Ekip arkadaşlarının çalışmalarını birleştirir, sonuçları farklı cihazlarda dener ve yayın öncesi eksik kalan ayrıntıları kapatır. Equinox Haber’de de kendi imzasıyla yayımlar.",
