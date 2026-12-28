@@ -16,6 +16,8 @@ interface Props {
   image?: string;
   /** Önceki sayfalarda kullanılmıştır; yeni ciltte parçacık katmanı yoktur. */
   particles?: boolean;
+  /** Hata sayfasını arama dizinine ve kanonik URL’lere dahil etme. */
+  indexable?: boolean;
 }
 
 const {
@@ -23,6 +25,7 @@ const {
   description = site.description,
   ogType = "website",
   image = "/og.png",
+  indexable = true,
 } = Astro.props;
 
 const pageTitle = title ? `${title} — ${site.title}` : `${site.title} — ${site.tagline}`;
@@ -44,14 +47,14 @@ const ogImage = new URL(image, base).toString();
     <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
     <link rel="manifest" href="/site.webmanifest" />
     <link rel="alternate" type="application/rss+xml" title={site.title} href="/rss.xml" />
-    <link rel="canonical" href={canonical} />
+    {indexable ? <link rel="canonical" href={canonical} /> : <meta name="robots" content="noindex, follow" />}
 
     <title>{pageTitle}</title>
     <meta name="description" content={description} />
     <meta property="og:title" content={pageTitle} />
     <meta property="og:description" content={description} />
     <meta property="og:type" content={ogType} />
-    <meta property="og:url" content={canonical} />
+    {indexable && <meta property="og:url" content={canonical} />}
     <meta property="og:locale" content="tr_TR" />
     <meta property="og:site_name" content={site.title} />
     <meta property="og:image" content={ogImage} />

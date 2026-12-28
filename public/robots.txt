@@ -4,4 +4,4 @@ Allow: /
 # Eski sitede CMS paneliydi; yeni sitede karşılığı yok.
 Disallow: /admin/
 
-Sitemap: https://sametbasbug.dev/sitemap-index.xml
+Sitemap: https://sametbasbug.com/sitemap-index.xml
