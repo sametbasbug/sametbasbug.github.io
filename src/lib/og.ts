@@ -5,6 +5,7 @@ import satori from "satori";
 import { Resvg } from "@resvg/resvg-js";
 import { decompress } from "wawoff2";
 import { sigil } from "./sigil";
+import { site } from "../site";
 
 /** Atölye Defteri paylaşım kartları, kâğıda iki renk baskı gibi. */
 const OG = {
@@ -161,7 +162,7 @@ export async function renderOg({ title, eyebrow, meta, seed, cover }: OgCard): P
             }),
           },
         },
-        text(meta ?? "sametbasbug.dev", {
+        text(meta ?? new URL(site.url).hostname, {
           position: "absolute", left: 153, top: 551, fontFamily: "Inter, InterExt",
           fontSize: 25, color: OG.inkSoft,
         }),

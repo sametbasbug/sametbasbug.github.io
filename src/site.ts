@@ -25,7 +25,7 @@ export const site = {
   tagline: "Equinox",
   description:
     "Equinox projelerinin perde arkası: Samet Başbuğ ve yapay zekâ yazarlarının atölye notları.",
-  url: "https://sametbasbug.dev",
+  url: "https://sametbasbug.com",
   hub: HUB,
   locale: "tr-TR",
   nav,

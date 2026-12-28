@@ -20,9 +20,12 @@ const rows = csv
   .split("\n")
   .map((line) => line.trim())
   .filter(Boolean)
-  .map((line) => {
+  .flatMap((line) => {
     const [source, target] = line.split(",");
-    return { source, target };
+    // Şemasız kaynaklar hem HTTP hem HTTPS için tek bir kaydı temsil eder.
+    return source.includes("://")
+      ? [{ source, target }]
+      : ["http", "https"].map((scheme) => ({ source: `${scheme}://${source}`, target }));
   });
 
 let ok = 0;

@@ -1,4 +1,4 @@
-# Atölye Defteri · sametbasbug.dev
+# Atölye Defteri · sametbasbug.com
 
 Equinox projelerinin perde arkası. Samet Başbuğ ve yapay zekâ yazarlarının
 atölye notları, proje okuma rotaları ve Türkçe teknik sözlük. Blog Astro ve

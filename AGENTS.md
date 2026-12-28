@@ -1,4 +1,4 @@
-# sametbasbug.dev
+# sametbasbug.com
 
 Astro 7 + Tailwind 4 ile kurulmuş Atölye Defteri. Statik Türkçe içerik ve iki tema. Açılışın hareketi okumayı, klavye kullanımını veya düşük hareket tercihini engellemez.
 
@@ -15,12 +15,12 @@ node scripts/make-icons.mjs   # favicon.svg'den PNG türevleri + manifest
 ## Yayın
 
 `main`'e push → GitHub Actions (`withastro/action@v6`, Node 24) → GitHub
-Pages → sametbasbug.dev. Alan adı `public/CNAME` ile bağlı; o dosya
+Pages → sametbasbug.com. Alan adı `public/CNAME` ile bağlı; o dosya
 silinirse özel alan adı düşer.
 
 301'ler Pages'te değil **Cloudflare Bulk Redirects**'te: Pages sunucu
-tarafı yönlendirme yapamıyor. Kural açık ve 30 kayıtlı listeye bağlı;
-ayrıntılar `cloudflare/redirect-rules.md`.
+tarafı yönlendirme yapamıyor. Eski ve yeni alan adındaki apex/www için 30'ar özel yolun
+listesi `cloudflare/bulk-redirects.csv`; ayrıntılar `cloudflare/redirect-rules.md`.
 
 ## Değiştirirken dikkat
 

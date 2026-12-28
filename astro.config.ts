@@ -5,7 +5,7 @@ import sitemap from "@astrojs/sitemap";
 import { redirects } from "./src/redirects";
 
 export default defineConfig({
-  site: "https://sametbasbug.dev",
+  site: "https://sametbasbug.com",
   // Eski site bu biçimde indekslendi; sözlük ve yasal sayfaların URL'leri
   // birebir korunsun diye aynı biçimde devam ediyoruz.
   trailingSlash: "always",
