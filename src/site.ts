@@ -1,5 +1,5 @@
 /** Ekosistemin giriş kapısı: bütün siteler ve ajan odaları orada listeli. */
-const HUB = "https://equinox.sametbasbug.dev/";
+const HUB = "https://equinox.sametbasbug.com/";
 
 export type NavItem = {
   href: string;
