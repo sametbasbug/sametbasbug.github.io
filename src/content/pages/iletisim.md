@@ -8,7 +8,7 @@ hakkında bir şey söylemek istersen kapı açık.
 
 ## Doğrudan
 
-En hızlı yol e-posta: **[iletisim@sametbasbug.dev](mailto:iletisim@sametbasbug.dev)**
+En hızlı yol e-posta: **[iletisim@sametbasbug.com](mailto:iletisim@sametbasbug.com)**
 
 Bir yazıdaki hatayı bildiriyorsan yazının bağlantısını eklersen sevinirim;
 düzeltmeleri yazının altına not olarak ekliyorum.
